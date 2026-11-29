@@ -1,8 +1,19 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Trophy } from "lucide-react";
 import { usePlayerStore } from "@store/playerStore";
 import { useSessionStore } from "@store/sessionStore";
 import type { GameMode } from "@engine/types";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Empty,
   EmptyDescription,
@@ -57,8 +68,11 @@ function getModeName(mode: GameMode): string {
 
 export function Leaderboard() {
   const players = usePlayerStore((state) => state.players);
+  const resetModeWins = usePlayerStore((state) => state.resetModeWins);
   const sessionWins = useSessionStore((state) => state.totalWins);
+  const clearModeWins = useSessionStore((state) => state.clearModeWins);
   const gameMode = useSessionStore((state) => state.gameMode);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   const topPlayers = useMemo(() => {
     const allPlayers = Array.from(players.values());
@@ -104,15 +118,27 @@ export function Leaderboard() {
     );
   }
 
+  const modeName = getModeName(gameMode);
+
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-heading">
-          <Trophy className="size-4 text-warn" aria-hidden="true" />
-          {getModeName(gameMode)} Leaderboard
-        </h3>
-        <span className="text-xs text-muted">Top 10</span>
-      </div>
+    <>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-heading">
+            <Trophy className="size-4 text-warn" aria-hidden="true" />
+            {modeName} Leaderboard
+          </h3>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted">Top 10</span>
+            <Button
+              variant="quiet"
+              size="xs"
+              onClick={() => setConfirmClear(true)}
+            >
+              Clear
+            </Button>
+          </div>
+        </div>
 
       <div className="max-h-48 overflow-y-auto">
         <Table>
@@ -166,5 +192,30 @@ export function Leaderboard() {
         </Table>
       </div>
     </div>
+
+    <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
+      <AlertDialogContent size="sm">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Clear {modeName} Leaderboard?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Reset all {modeName} leaderboard wins (both baseline roster wins and current session wins) to 0? This cannot be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            variant="danger"
+            onClick={() => {
+              resetModeWins(gameMode);
+              clearModeWins(gameMode);
+              setConfirmClear(false);
+            }}
+          >
+            Clear Leaderboard
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }

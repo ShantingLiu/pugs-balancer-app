@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Player } from "@engine/types";
+import type { GameMode, Player } from "@engine/types";
 import { useSheetStore } from "@store/sheetStore";
 
 /** Notify sheetStore of local mutations when connected (§9.2) */
@@ -39,6 +39,9 @@ interface PlayerActions {
 
   /** Increment allTimeWins for a list of battletags */
   incrementAllTimeWins: (battletags: string[]) => void;
+
+  /** Reset persisted baseline leaderboard wins for a specific game mode */
+  resetModeWins: (mode: GameMode) => void;
 
   /** Clear all players */
   clearPlayers: () => void;
@@ -233,6 +236,26 @@ export const usePlayerStore = create<PlayerStore>()(
               const newWins = currentWins + 1;
               newPlayers.set(bt, { ...player, allTimeWins: newWins });
             }
+          }
+          return { players: newPlayers };
+        });
+        notifyUnsynced();
+      },
+
+      resetModeWins: (mode: GameMode) => {
+        set((state) => {
+          const newPlayers = new Map<string, Player>();
+          for (const [bt, player] of state.players.entries()) {
+            const updated: Player = { ...player };
+            if (mode === "stadium_5v5") {
+              updated.stadiumWins = 0;
+              updated.allTimeWins = 0;
+            } else if (mode === "regular_5v5") {
+              updated.regular5v5Wins = 0;
+            } else if (mode === "regular_6v6") {
+              updated.regular6v6Wins = 0;
+            }
+            newPlayers.set(bt, updated);
           }
           return { players: newPlayers };
         });

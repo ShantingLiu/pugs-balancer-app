@@ -20,6 +20,7 @@ import { WindowControls } from "@components/WindowControls";
 import { SyncDiffModal } from "@components/SyncDiffModal";
 import { SheetSetupModal } from "@components/SheetSetupModal";
 import { DraftView } from "@components/DraftView";
+import { MatchTimelinePanel } from "@components/MatchTimelinePanel";
 import { UpdateBanner } from "@components/UpdateBanner";
 import { useSessionStore } from "@store/sessionStore";
 import { useSheetStore } from "@store/sheetStore";
@@ -49,6 +50,7 @@ function App() {
   const [syncing, setSyncing] = useState(false);
   const [showSheetSetup, setShowSheetSetup] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
+  const [showTimeline, setShowTimeline] = useState(false);
 
   const handleUpdateFound = useCallback((found: Update) => {
     setPendingUpdate((prev) => {
@@ -159,11 +161,24 @@ function App() {
     </Card>
   );
 
+  const activeWorkspaceTab = showTimeline
+    ? "timeline"
+    : draftMode
+    ? "draft"
+    : "balance";
+
   const workspaceSection = (
     <>
       <Tabs
-        value={draftMode ? "draft" : "balance"}
-        onValueChange={(value) => setDraftMode(value === "draft")}
+        value={activeWorkspaceTab}
+        onValueChange={(value) => {
+          if (value === "timeline") {
+            setShowTimeline(true);
+            return;
+          }
+          setShowTimeline(false);
+          setDraftMode(value === "draft");
+        }}
         className="gap-5"
       >
         <TabsList aria-label="Team planning mode">
@@ -172,6 +187,9 @@ function App() {
           </TabsTrigger>
           <TabsTrigger value="draft" activeVariant="sky" className="py-2.5">
             Draft
+          </TabsTrigger>
+          <TabsTrigger value="timeline" activeVariant="primary" className="py-2.5">
+            Timeline
           </TabsTrigger>
         </TabsList>
 
@@ -189,9 +207,17 @@ function App() {
           </div>
           <TeamDisplay result={lastResult} />
         </TabsContent>
+
+        <TabsContent value="timeline">
+          <Card variant="surface">
+            <CardContent className="pt-5">
+              <MatchTimelinePanel />
+            </CardContent>
+          </Card>
+        </TabsContent>
       </Tabs>
 
-      <SpectatorsList />
+      {!showTimeline && <SpectatorsList />}
     </>
   );
 

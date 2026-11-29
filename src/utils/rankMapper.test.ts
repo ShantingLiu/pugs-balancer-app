@@ -45,24 +45,29 @@ describe("rankMapper", () => {
 
   describe("competitiveRankToSR", () => {
     it("should convert competitive ranks including Emerald between Platinum and Diamond", () => {
-      expect(competitiveRankToSR("Gold 5")).toBe(2000);
-      expect(competitiveRankToSR("Platinum 1")).toBe(2900);
-      expect(competitiveRankToSR("Emerald 5")).toBe(3000);
-      expect(competitiveRankToSR("Emerald 3")).toBe(3200);
-      expect(competitiveRankToSR("Emerald 1")).toBe(3400);
-      expect(competitiveRankToSR("Diamond 5")).toBe(3500);
-      expect(competitiveRankToSR("Diamond 3")).toBe(3700);
-      expect(competitiveRankToSR("Master 1")).toBe(4400);
-      expect(competitiveRankToSR("Champion 1")).toBe(5400);
+      expect(competitiveRankToSR("Bronze 5")).toBe(500);
+      expect(competitiveRankToSR("Gold 5")).toBe(1500);
+      expect(competitiveRankToSR("Platinum 1")).toBe(2400);
+      expect(competitiveRankToSR("Emerald 5")).toBe(2500);
+      expect(competitiveRankToSR("Emerald 3")).toBe(2700);
+      expect(competitiveRankToSR("Emerald 1")).toBe(2900);
+      expect(competitiveRankToSR("Diamond 5")).toBe(3000);
+      expect(competitiveRankToSR("Diamond 3")).toBe(3200);
+      expect(competitiveRankToSR("Master 1")).toBe(3900);
+      expect(competitiveRankToSR("Champion 5")).toBe(4500);
+      expect(competitiveRankToSR("Champion 1")).toBe(4900);
     });
 
-    it("should round-trip SR values cleanly across Platinum, Emerald, Diamond, and Champion", () => {
-      expect(srToCompetitiveRank(2900)).toBe("Platinum 1");
-      expect(srToCompetitiveRank(3000)).toBe("Emerald 5");
-      expect(srToCompetitiveRank(3200)).toBe("Emerald 3");
-      expect(srToCompetitiveRank(3400)).toBe("Emerald 1");
-      expect(srToCompetitiveRank(3500)).toBe("Diamond 5");
-      expect(srToCompetitiveRank(5400)).toBe("Champion 1");
+    it("should round-trip SR values cleanly across Bronze, Platinum, Emerald, Diamond, and Champion", () => {
+      expect(srToCompetitiveRank(500)).toBe("Bronze 5");
+      expect(srToCompetitiveRank(2400)).toBe("Platinum 1");
+      expect(srToCompetitiveRank(2500)).toBe("Emerald 5");
+      expect(srToCompetitiveRank(2700)).toBe("Emerald 3");
+      expect(srToCompetitiveRank(2900)).toBe("Emerald 1");
+      expect(srToCompetitiveRank(3000)).toBe("Diamond 5");
+      expect(srToCompetitiveRank(4500)).toBe("Champion 5");
+      expect(srToCompetitiveRank(4900)).toBe("Champion 1");
+      expect(srToCompetitiveRank(5000)).toBe("Champion 1");
     });
 
     it("should throw for stadium ranks", () => {
@@ -91,7 +96,7 @@ describe("rankMapper", () => {
         regularCompRank: "Diamond 2",
       };
 
-      expect(getRoleRankSR(player, "Support")).toBe(3800);
+      expect(getRoleRankSR(player, "Support")).toBe(3300);
     });
 
     it("should resolve separate Stadium, 5v5, and 6v6 rankings by game mode", () => {
@@ -112,16 +117,16 @@ describe("rankMapper", () => {
       expect(getRoleRankSR(player, "Tank", "stadium_5v5")).toBe(3200);
       expect(getRoleRankDisplay(player, "Tank", "stadium_5v5")).toBe("Pro 3");
 
-      expect(getRoleRankSR(player, "Tank", "regular_5v5")).toBe(3200);
+      expect(getRoleRankSR(player, "Tank", "regular_5v5")).toBe(2700);
       expect(getRoleRankDisplay(player, "Tank", "regular_5v5")).toBe("Emerald 3");
 
-      expect(getRoleRankSR(player, "Tank", "regular_6v6")).toBe(3700);
+      expect(getRoleRankSR(player, "Tank", "regular_6v6")).toBe(3200);
       expect(getRoleRankDisplay(player, "Tank", "regular_6v6")).toBe("Diamond 3");
 
-      expect(getRoleRankSR(player, "DPS", "regular_6v6")).toBe(3700);
+      expect(getRoleRankSR(player, "DPS", "regular_6v6")).toBe(3200);
       expect(getRoleRankDisplay(player, "DPS", "regular_6v6")).toBe("Diamond 3");
 
-      expect(getRoleRankSR(player, "Support", "regular_6v6")).toBe(3700);
+      expect(getRoleRankSR(player, "Support", "regular_6v6")).toBe(3200);
       expect(getRoleRankDisplay(player, "Support", "regular_6v6")).toBe("Diamond 3");
     });
 
@@ -137,9 +142,9 @@ describe("rankMapper", () => {
         regular6v6Rank: null,
       };
 
-      expect(getRoleRankSR(player, "Tank", "regular_6v6")).toBe(4200);
-      expect(getRoleRankSR(player, "DPS", "regular_6v6")).toBe(4200);
-      expect(getRoleRankSR(player, "Support", "regular_6v6")).toBe(4200);
+      expect(getRoleRankSR(player, "Tank", "regular_6v6")).toBe(3700);
+      expect(getRoleRankSR(player, "DPS", "regular_6v6")).toBe(3700);
+      expect(getRoleRankSR(player, "Support", "regular_6v6")).toBe(3700);
       expect(getRoleRankDisplay(player, "DPS", "regular_6v6")).toBe("Master 3");
     });
 
@@ -152,7 +157,7 @@ describe("rankMapper", () => {
         regularCompRank: null,
       };
 
-      expect(getRoleRankSR(player, "Tank", "regular_6v6")).toBe(3400);
+      expect(getRoleRankSR(player, "Tank", "regular_6v6")).toBe(2900);
       expect(getRoleRankDisplay(player, "Tank", "regular_6v6")).toBe("Emerald 1");
     });
 

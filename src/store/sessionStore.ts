@@ -160,6 +160,7 @@ interface SessionActions {
 
   // Win consolidation for sync
   clearSessionWins: () => void;
+  clearModeWins: (mode: GameMode) => void;
 
   // Adaptive weight management
   setPendingMatchResult: (winningTeam: 1 | 2) => void;
@@ -1306,6 +1307,15 @@ export const useSessionStore = create<SessionStore>()(
 
       clearSessionWins: () => {
         set({ totalWins: createEmptyModeWins() });
+      },
+
+      clearModeWins: (mode: GameMode) => {
+        set((state) => ({
+          totalWins: {
+            ...state.totalWins,
+            [mode]: new Map(),
+          },
+        }));
       },
 
       // Adaptive weight management
