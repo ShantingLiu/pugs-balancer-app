@@ -382,9 +382,9 @@ export function TeamColumn({
 
                               <PopoverContent
                                 align="end"
-                                className="w-auto min-w-[200px] max-h-[300px] overflow-y-auto p-0"
+                                className="w-60 max-h-[300px] overflow-y-auto app-menu-scroll p-0"
                               >
-                                <div className="p-2.5 text-xs font-semibold text-muted">
+                                <div className="p-2.5 text-xs font-semibold text-muted truncate">
                                   Sub for {shortName}
                                 </div>
                                 <Separator />
@@ -402,12 +402,12 @@ export function TeamColumn({
                                         substitutePlayer(battletag, sub.battletag, true);
                                         setSubstituteOpen(null);
                                       }}
-                                      className="w-full justify-between rounded-none px-3 py-2 text-sm text-ink hover:bg-sky-soft"
+                                      className="w-full justify-between gap-2 rounded-none px-3 py-2 text-sm text-ink hover:bg-sky-soft"
                                     >
-                                      <span className="font-semibold">
+                                      <span className="font-semibold truncate">
                                         {sub.battletag.split("#")[0]}
                                       </span>
-                                      <span className="text-muted text-xs">
+                                      <span className="text-muted text-xs shrink-0">
                                         {formatRankOnly(
                                           getEffectiveSR(sub, assignment.assignedRole),
                                           gameMode

@@ -757,28 +757,32 @@ export function MatchTimelinePanel() {
                   variant="secondary"
                   size="xs"
                   onClick={() => handleCopyPresetCode("Regular 5v5", code5v5)}
-                  className="font-mono"
+                  className="items-center leading-none"
                 >
-                  <span className="font-sans text-muted">5v5:</span>
-                  <span className="font-bold text-ink">{code5v5}</span>
+                  <span className="inline-flex items-baseline gap-1 leading-none">
+                    <span className="font-sans text-muted">5v5:</span>
+                    <span className="font-mono font-bold text-ink">{code5v5}</span>
+                  </span>
                   {copiedPreset === code5v5 ? (
-                    <Check className="size-3 text-ok" aria-hidden="true" />
+                    <Check className="size-3 text-ok shrink-0" aria-hidden="true" />
                   ) : (
-                    <Copy className="size-3 text-muted" aria-hidden="true" />
+                    <Copy className="size-3 text-muted shrink-0" aria-hidden="true" />
                   )}
                 </Button>
                 <Button
                   variant="secondary"
                   size="xs"
                   onClick={() => handleCopyPresetCode("Regular 6v6", code6v6)}
-                  className="font-mono"
+                  className="items-center leading-none"
                 >
-                  <span className="font-sans text-muted">6v6:</span>
-                  <span className="font-bold text-ink">{code6v6}</span>
+                  <span className="inline-flex items-baseline gap-1 leading-none">
+                    <span className="font-sans text-muted">6v6:</span>
+                    <span className="font-mono font-bold text-ink">{code6v6}</span>
+                  </span>
                   {copiedPreset === code6v6 ? (
-                    <Check className="size-3 text-ok" aria-hidden="true" />
+                    <Check className="size-3 text-ok shrink-0" aria-hidden="true" />
                   ) : (
-                    <Copy className="size-3 text-muted" aria-hidden="true" />
+                    <Copy className="size-3 text-muted shrink-0" aria-hidden="true" />
                   )}
                 </Button>
               </div>

@@ -335,16 +335,18 @@ function App() {
                       size="sm"
                       onClick={handleCopyLobbyCode}
                       aria-label={`Copy ${currentModeLabel} lobby code ${currentLobbyCode}`}
-                      className="hidden sm:inline-flex px-3 py-1.5 font-mono text-xs gap-1.5"
+                      className="hidden sm:inline-flex items-center px-3 py-1.5 text-xs leading-none gap-1.5"
                     />
                   }
                 >
-                  <span className="text-muted font-sans font-semibold">Code</span>
-                  <span className="font-bold tracking-wider text-ink">{currentLobbyCode}</span>
+                  <span className="inline-flex items-baseline gap-1.5 leading-none">
+                    <span className="text-muted font-sans font-semibold">Code</span>
+                    <span className="font-mono font-bold tracking-wider text-ink">{currentLobbyCode}</span>
+                  </span>
                   {copiedCode ? (
-                    <Check className="size-3.5 text-ok" aria-hidden="true" />
+                    <Check className="size-3.5 text-ok shrink-0" aria-hidden="true" />
                   ) : (
-                    <Copy className="size-3.5 text-muted" aria-hidden="true" />
+                    <Copy className="size-3.5 text-muted shrink-0" aria-hidden="true" />
                   )}
                 </TooltipTrigger>
                 <TooltipContent
