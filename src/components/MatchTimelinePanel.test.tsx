@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { MatchTimelinePanel } from "./MatchTimelinePanel";
+import { useMatchLogStore } from "@store/matchLogStore";
 
 const MINIMAL_LOG = `[00:00:00] ,match_start,0,Colosseo,Push,Team 1,Team 2
 [00:00:00] ,pug_config,5v5
@@ -13,6 +14,10 @@ const MINIMAL_LOG = `[00:00:00] ,match_start,0,Colosseo,Push,Team 1,Team 2
 [00:04:32] ,match_end,204.07,1,0,0`;
 
 describe("MatchTimelinePanel", () => {
+  beforeEach(() => {
+    useMatchLogStore.setState(useMatchLogStore.getInitialState());
+  });
+
   it("shows validation alert if submitted empty", () => {
     render(<MatchTimelinePanel />);
 

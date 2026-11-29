@@ -51,6 +51,9 @@ interface SessionState {
   /** Last generated result */
   lastResult: TeamAssignment | null;
 
+  /** Timestamp when current balanced teams were generated */
+  lastBalancedAt: number | null;
+
   /** Previous result for visual diff on reshuffle */
   previousResult: TeamAssignment | null;
 
@@ -349,6 +352,7 @@ const initialState: SessionState = {
   afkPlayers: new Set(),
   softConstraints: [],
   lastResult: null,
+  lastBalancedAt: null,
   previousResult: null,
   lastGamePlayers: new Set(),
   playerLossStreaks: new Map(),
@@ -830,13 +834,13 @@ export const useSessionStore = create<SessionStore>()(
         const previousResult = state.lastResult;
         
         if (!result) {
-          set({ lastResult: null, previousResult });
+          set({ lastResult: null, lastBalancedAt: null, previousResult });
           return;
         }
 
         // If result has no valid teams, just store it without modifying locks/must-play
         if (result.team1.length === 0 || result.team2.length === 0) {
-          set({ lastResult: result, previousResult });
+          set({ lastResult: result, lastBalancedAt: null, previousResult });
           return;
         }
 
@@ -888,6 +892,7 @@ export const useSessionStore = create<SessionStore>()(
 
         set({
           lastResult: result,
+          lastBalancedAt: Date.now(),
           previousResult,
           lockedTeam1: newLockedTeam1,
           lockedTeam2: newLockedTeam2,
@@ -1283,6 +1288,7 @@ export const useSessionStore = create<SessionStore>()(
           mustPlayPriority: newMustPlayPriority,
           lastGamePlayers: playedBattletags,
           lastResult: null, // Clear result so UI shows lobby
+          lastBalancedAt: null,
           lockedTeam1: new Set(), // Clear all locks after match
           lockedTeam2: new Set(),
           lockedRoles: new Map(),
@@ -1418,7 +1424,7 @@ export const useSessionStore = create<SessionStore>()(
         
         if (lobbyPlayers.length >= requiredPlayers) {
           const newResult = balanceTeams(lobbyPlayers, state.softConstraints, state.gameMode);
-          set({ lastResult: newResult });
+          set({ lastResult: newResult, lastBalancedAt: Date.now() });
         }
       },
 

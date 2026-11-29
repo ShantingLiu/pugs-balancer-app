@@ -1,11 +1,17 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Check, Copy, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { CsvImporter } from "@components/CsvImporter";
 import { LobbySelector } from "@components/LobbySelector";
@@ -23,8 +29,10 @@ import { DraftView } from "@components/DraftView";
 import { MatchTimelinePanel } from "@components/MatchTimelinePanel";
 import { UpdateBanner } from "@components/UpdateBanner";
 import { useSessionStore } from "@store/sessionStore";
+import { useMatchLogStore } from "@store/matchLogStore";
 import { useSheetStore } from "@store/sheetStore";
 import { useTheme } from "@hooks/useTheme";
+import { useWorkshopWatcher } from "@hooks/useWorkshopWatcher";
 import { MODE_CONFIGS } from "@engine/modeConfig";
 import { APP_VERSION } from "@config/appInfo";
 import { performSync, applySyncResult } from "@services/sheetSync";
@@ -51,6 +59,10 @@ function App() {
   const [showSheetSetup, setShowSheetSetup] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const hasLoadedTimeline = useMatchLogStore((state) => state.parsed !== null);
+
+  useWorkshopWatcher();
 
   const handleUpdateFound = useCallback((found: Update) => {
     setPendingUpdate((prev) => {
@@ -137,7 +149,21 @@ function App() {
     document.documentElement.dataset.mode = colorMode;
   }, [colorMode]);
 
-  const currentModeLabel = MODE_CONFIGS[gameMode].label;
+  const currentModeConfig = MODE_CONFIGS[gameMode];
+  const currentModeLabel = currentModeConfig.label;
+  const currentLobbyCode = currentModeConfig.lobbyCode;
+
+  const handleCopyLobbyCode = useCallback(async () => {
+    if (!currentLobbyCode) return;
+    try {
+      await navigator.clipboard.writeText(currentLobbyCode);
+      setCopiedCode(true);
+      toast.success(`Copied ${currentModeLabel} lobby code: ${currentLobbyCode}`);
+      setTimeout(() => setCopiedCode(false), 1800);
+    } catch {
+      toast.error(`Lobby code: ${currentLobbyCode}`);
+    }
+  }, [currentLobbyCode, currentModeLabel]);
 
   const importerSection = (
     <Card variant="surface">
@@ -189,7 +215,13 @@ function App() {
             Draft
           </TabsTrigger>
           <TabsTrigger value="timeline" activeVariant="primary" className="py-2.5">
-            Timeline
+            <span>Timeline</span>
+            {hasLoadedTimeline && (
+              <span
+                className="size-2 rounded-pill bg-ok shrink-0"
+                aria-label="Match log loaded"
+              />
+            )}
           </TabsTrigger>
         </TabsList>
 
@@ -294,16 +326,75 @@ function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <Badge
-              className={cn(
-                "hidden sm:inline-flex px-3.5 py-1.5 font-bold gap-2",
-                theme.badge.bg,
-                theme.badge.text,
-              )}
-            >
-              <span className="size-2 rounded-pill bg-current animate-pulse" aria-hidden="true" />
-              {currentModeLabel}
-            </Badge>
+            {currentLobbyCode && (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleCopyLobbyCode}
+                      aria-label={`Copy ${currentModeLabel} lobby code ${currentLobbyCode}`}
+                      className="hidden sm:inline-flex px-3 py-1.5 font-mono text-xs gap-1.5"
+                    />
+                  }
+                >
+                  <span className="text-muted font-sans font-semibold">Code</span>
+                  <span className="font-bold tracking-wider text-ink">{currentLobbyCode}</span>
+                  {copiedCode ? (
+                    <Check className="size-3.5 text-ok" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-3.5 text-muted" aria-hidden="true" />
+                  )}
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  className="max-w-80 whitespace-normal rounded-well px-3 py-2.5 text-left font-normal leading-relaxed space-y-1.5"
+                >
+                  <div className="font-semibold text-ink">
+                    {currentModeLabel} Custom Game Code
+                  </div>
+                  <div className="text-muted">
+                    <span className="font-semibold text-ink-2">1. Load lobby:</span> Click to copy{" "}
+                    <span className="font-mono font-semibold text-ink">{currentLobbyCode}</span>, then in Overwatch go to{" "}
+                    <span className="text-ink-2">Play → Custom Games → Create → Settings → Import Code</span>.
+                  </div>
+                  <div className="text-muted">
+                    <span className="font-semibold text-ink-2">2. Record logs:</span> In{" "}
+                    <span className="text-ink-2">Options → Gameplay → Custom Games - Workshop</span>, turn{" "}
+                    <span className="font-semibold text-ink">ON</span> both{" "}
+                    <span className="text-ink-2">Enable Workshop Inspector</span> and{" "}
+                    <span className="text-ink-2">Enable Workshop Inspector Log File</span>{" "}
+                    (saved in <span className="font-mono text-ink-2">Documents\Overwatch\Workshop</span> for the Timeline tab).
+                  </div>
+                </TooltipContent>
+              </Tooltip>
+            )}
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Badge
+                    className={cn(
+                      "hidden sm:inline-flex px-3.5 py-1.5 font-bold gap-2 cursor-default",
+                      theme.badge.bg,
+                      theme.badge.text,
+                    )}
+                  />
+                }
+              >
+                <span className="size-2 rounded-pill bg-current animate-pulse" aria-hidden="true" />
+                {currentModeLabel}
+              </TooltipTrigger>
+              <TooltipContent
+                side="bottom"
+                className="max-w-64 whitespace-normal rounded-well px-3 py-2 text-left font-normal leading-relaxed"
+              >
+                <div className="font-semibold text-ink">Active Balance Mode</div>
+                <div className="text-muted mt-0.5">
+                  Switch between Regular 5v5, Regular 6v6, and Stadium 5v5 in Menu → Game Mode.
+                </div>
+              </TooltipContent>
+            </Tooltip>
             <ToggleGroup
               value={[colorMode]}
               onValueChange={(vals) => {

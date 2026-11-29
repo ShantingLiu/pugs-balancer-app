@@ -1,9 +1,18 @@
 import type { GameMode } from "@engine/types";
+import { MODE_CONFIGS } from "@engine/modeConfig";
 import type { LayoutMode } from "@store/sessionStore";
 
 export const MODE_OPTIONS: { id: GameMode; label: string; description: string }[] = [
-  { id: "regular_5v5", label: "Regular 5v5", description: "Full hero roster, comp ranks" },
-  { id: "regular_6v6", label: "Regular 6v6", description: "2-2-2 composition" },
+  {
+    id: "regular_5v5",
+    label: "Regular 5v5",
+    description: `Full hero roster, comp ranks · Code: ${MODE_CONFIGS.regular_5v5.lobbyCode}`,
+  },
+  {
+    id: "regular_6v6",
+    label: "Regular 6v6",
+    description: `2-2-2 composition · Code: ${MODE_CONFIGS.regular_6v6.lobbyCode}`,
+  },
   { id: "stadium_5v5", label: "Stadium 5v5", description: "Locked heroes, stadium ranks" },
 ];
 

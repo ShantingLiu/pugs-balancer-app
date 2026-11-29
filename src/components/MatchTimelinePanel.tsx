@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { isTauri } from "@tauri-apps/api/core";
 import {
   Award,
   Clock,
@@ -6,6 +7,7 @@ import {
   FileText,
   Flame,
   Flag,
+  FolderOpen,
   RefreshCw,
   Shield,
   Sparkles,
@@ -16,10 +18,12 @@ import {
   Users,
   Zap,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Empty,
   EmptyDescription,
@@ -39,9 +43,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { AppSelect, type SelectOption } from "./AppSelect";
+import { openWorkshopFolder } from "@services/workshopLogs";
+import { checkWorkshopLogsOnce } from "@hooks/useWorkshopWatcher";
+import { useMatchLogStore } from "@store/matchLogStore";
+import { useSessionStore } from "@store/sessionStore";
 import {
   formatMatchClock,
-  parseMatchLog,
   type MatchAward,
   type MatchLogEventCategory,
   type MatchTimelineEvent,
@@ -524,10 +531,24 @@ function TeamScoreboardCard({
 
 /** Post-match Overwatch Workshop / ScrimTime log importer and timeline viewer. */
 export function MatchTimelinePanel() {
-  const [rawInput, setRawInput] = useState("");
-  const [parsed, setParsed] = useState<ParsedMatchLog | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const parsed = useMatchLogStore((s) => s.parsed);
+  const storeRawInput = useMatchLogStore((s) => s.rawInput);
+  const sourceName = useMatchLogStore((s) => s.sourceName);
+  const error = useMatchLogStore((s) => s.lastError);
+  const autoWatchEnabled = useMatchLogStore((s) => s.autoWatchEnabled);
+  const autoRecordWins = useMatchLogStore((s) => s.autoRecordWins);
+  const lastAutoDetection = useMatchLogStore((s) => s.lastAutoDetection);
+  const loadManualLog = useMatchLogStore((s) => s.loadManualLog);
+  const clearLog = useMatchLogStore((s) => s.clearLog);
+  const dismissAutoDetection = useMatchLogStore((s) => s.dismissAutoDetection);
+  const setAutoWatchEnabled = useMatchLogStore((s) => s.setAutoWatchEnabled);
+  const setAutoRecordWins = useMatchLogStore((s) => s.setAutoRecordWins);
+  const recordMatchResult = useSessionStore((s) => s.recordMatchResult);
+  const gameMode = useSessionStore((s) => s.gameMode);
+
+  const [draftInput, setDraftInput] = useState(storeRawInput);
   const [isDragging, setIsDragging] = useState(false);
+  const [checkingFolder, setCheckingFolder] = useState(false);
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [teamFilter, setTeamFilter] = useState<string>("all");
@@ -535,25 +556,15 @@ export function MatchTimelinePanel() {
   const [selectedFightId, setSelectedFightId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const desktopMode = isTauri();
 
-  const loadLogText = (text: string) => {
-    setError(null);
-    if (!text.trim()) {
-      setError("Paste or upload a Workshop match log first.");
-      return;
+  const loadLogText = (text: string, label?: string) => {
+    if (loadManualLog(text, label)) {
+      setSelectedFightId(null);
+      setCategoryFilter("all");
+      setTeamFilter("all");
+      setPlayerFilter("all");
     }
-    const result = parseMatchLog(text);
-    if (result.timeline.length === 0 && result.playerStats.length === 0) {
-      setError(
-        "No recognized Workshop log events found (expected rows like match_start, ****/kill, ultimate_start, player_stat)."
-      );
-      return;
-    }
-    setParsed(result);
-    setSelectedFightId(null);
-    setCategoryFilter("all");
-    setTeamFilter("all");
-    setPlayerFilter("all");
   };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -562,8 +573,8 @@ export function MatchTimelinePanel() {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const text = typeof ev.target?.result === "string" ? ev.target.result : "";
-      setRawInput(text);
-      loadLogText(text);
+      setDraftInput(text);
+      loadLogText(text, file.name);
     };
     reader.readAsText(file);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -577,17 +588,40 @@ export function MatchTimelinePanel() {
     const reader = new FileReader();
     reader.onload = (ev) => {
       const text = typeof ev.target?.result === "string" ? ev.target.result : "";
-      setRawInput(text);
-      loadLogText(text);
+      setDraftInput(text);
+      loadLogText(text, file.name);
     };
     reader.readAsText(file);
   };
 
   const handleClear = () => {
-    setParsed(null);
-    setRawInput("");
-    setError(null);
+    clearLog();
+    setDraftInput("");
     setSelectedFightId(null);
+  };
+
+  const handleCheckFolder = async () => {
+    setCheckingFolder(true);
+    try {
+      const result = await checkWorkshopLogsOnce(0);
+      if (result.status === "no-file") {
+        toast.info("No Workshop log files found in Documents\\Overwatch\\Workshop");
+      } else if (result.status === "in-progress") {
+        toast.info(`Waiting for ${result.filename} to finish (no match_end yet)`);
+      } else if (result.status === "already-processed") {
+        toast.success(`Already up to date (${result.filename})`);
+      }
+    } finally {
+      setCheckingFolder(false);
+    }
+  };
+
+  const handleOpenWorkshopFolder = async () => {
+    try {
+      await openWorkshopFolder();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to open Workshop folder");
+    }
   };
 
   const selectedFight = useMemo(
@@ -650,7 +684,7 @@ export function MatchTimelinePanel() {
               Post-Match Timeline
             </h2>
             <p className="text-xs text-muted">
-              Paste or drop a Workshop / ScrimTime log to break down team fights, ults, kills, and player stats.
+              Paste or drop a Workshop / ScrimTime log from <span className="font-mono text-ink-2">Documents\Overwatch\Workshop</span> to break down team fights, ults, kills, and player stats. In Overwatch: <span className="text-ink-2">Options → Gameplay → Custom Games - Workshop</span> → turn <strong className="text-ink">ON</strong> <span className="text-ink-2">Enable Workshop Inspector</span> &amp; <span className="text-ink-2">Enable Workshop Inspector Log File</span>.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -658,13 +692,28 @@ export function MatchTimelinePanel() {
               variant="secondary"
               size="sm"
               onClick={() => {
-                setRawInput(SAMPLE_WORKSHOP_LOG);
-                loadLogText(SAMPLE_WORKSHOP_LOG);
+                setDraftInput(SAMPLE_WORKSHOP_LOG);
+                loadLogText(SAMPLE_WORKSHOP_LOG, "Sample Log");
               }}
             >
               <FileText data-icon="inline-start" aria-hidden="true" />
               <span>Load Sample</span>
             </Button>
+            {desktopMode && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleCheckFolder}
+                disabled={checkingFolder}
+              >
+                <RefreshCw
+                  data-icon="inline-start"
+                  className={checkingFolder ? "animate-spin" : undefined}
+                  aria-hidden="true"
+                />
+                <span>Check Folder</span>
+              </Button>
+            )}
             <Button
               variant="sky"
               size="sm"
@@ -674,6 +723,41 @@ export function MatchTimelinePanel() {
               <span>Upload Log</span>
             </Button>
           </div>
+        </div>
+
+        <div className="p-2.5 app-well flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-ink-2">
+              <Checkbox
+                checked={autoWatchEnabled}
+                onCheckedChange={(checked) => setAutoWatchEnabled(checked === true)}
+              />
+              <span>Auto-load finished logs from Documents\Overwatch\Workshop</span>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer text-ink-2">
+              <Checkbox
+                checked={autoRecordWins}
+                onCheckedChange={(checked) => setAutoRecordWins(checked === true)}
+              />
+              <span>Auto-record winning team</span>
+            </label>
+          </div>
+          {desktopMode ? (
+            <Button
+              variant="quiet"
+              size="xs"
+              onClick={handleOpenWorkshopFolder}
+            >
+              <FolderOpen data-icon="inline-start" aria-hidden="true" />
+              <span>Open Workshop Folder</span>
+            </Button>
+          ) : (
+            <span className="text-[11px] text-muted">
+              {gameMode === "stadium_5v5"
+                ? "Auto-watch is for Regular 5v5 / 6v6 (Stadium records results manually)"
+                : "Desktop app reads Documents\\Overwatch\\Workshop automatically in 5v5 / 6v6"}
+            </span>
+          )}
         </div>
 
         <input
@@ -700,8 +784,8 @@ export function MatchTimelinePanel() {
         >
           <Textarea
             aria-label="Workshop match log input"
-            value={rawInput}
-            onChange={(e) => setRawInput(e.target.value)}
+            value={draftInput}
+            onChange={(e) => setDraftInput(e.target.value)}
             placeholder="Paste Workshop log rows here (e.g. [00:00:00] ,match_start,0,Colosseo,Push,Team 1,Team 2)..."
             rows={7}
             className="font-mono text-xs bg-paper"
@@ -713,7 +797,7 @@ export function MatchTimelinePanel() {
             <Button
               variant="primary"
               size="sm"
-              onClick={() => loadLogText(rawInput)}
+              onClick={() => loadLogText(draftInput)}
             >
               Build Timeline
             </Button>
@@ -785,6 +869,11 @@ export function MatchTimelinePanel() {
         </div>
 
         <div className="flex items-center gap-2">
+          {sourceName && (
+            <Badge variant="muted" className="text-[11px] font-mono hidden md:inline-flex">
+              {sourceName}
+            </Badge>
+          )}
           <Button
             variant="secondary"
             size="sm"
@@ -799,6 +888,39 @@ export function MatchTimelinePanel() {
           </Button>
         </div>
       </div>
+
+      {lastAutoDetection && (
+        <Alert variant={lastAutoDetection.recorded ? "ok" : "info"}>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {lastAutoDetection.recorded
+                ? `Auto-recorded ${lastAutoDetection.winnerLabel} win from ${lastAutoDetection.filename} (${lastAutoDetection.matchedCount}/${lastAutoDetection.totalAppPlayers} roster match${
+                    lastAutoDetection.orientation === "flipped" ? ", swapped lobby slots mapped" : ""
+                  }).`
+                : `Detected ${lastAutoDetection.winnerLabel} win in ${lastAutoDetection.filename} (${lastAutoDetection.matchedCount}/${lastAutoDetection.totalAppPlayers} roster match).`}
+            </span>
+            <span className="flex items-center gap-2">
+              {!lastAutoDetection.recorded && lastAutoDetection.mappedWinningTeam && (
+                <Button
+                  variant="primary"
+                  size="xs"
+                  onClick={() => {
+                    if (lastAutoDetection.mappedWinningTeam) {
+                      recordMatchResult(lastAutoDetection.mappedWinningTeam);
+                      dismissAutoDetection();
+                    }
+                  }}
+                >
+                  Record {lastAutoDetection.winnerLabel} Win
+                </Button>
+              )}
+              <Button variant="quiet" size="xs" onClick={dismissAutoDetection}>
+                Dismiss
+              </Button>
+            </span>
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Lobby Highlights & Single-Match Awards */}
       <LobbyHighlightsSection parsed={parsed} />

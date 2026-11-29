@@ -1,6 +1,7 @@
 mod export_files;
 mod keychain;
 mod oauth_listener;
+mod workshop_logs;
 
 use tauri::Manager;
 
@@ -18,6 +19,8 @@ pub fn run() {
       oauth_listener::await_oauth_redirect,
       export_files::export_csv_file,
       export_files::open_export_folder,
+      workshop_logs::scan_latest_workshop_log,
+      workshop_logs::open_workshop_folder,
     ])
     .manage(oauth_listener::OAuthListenerState(
       std::sync::Mutex::new(None),

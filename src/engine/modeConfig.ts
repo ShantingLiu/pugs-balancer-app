@@ -54,6 +54,9 @@ export interface ModeConfig {
   
   /** Accent color name for theming */
   accentColor: "blue" | "emerald" | "orange";
+
+  /** Overwatch Workshop custom game lobby code, if configured */
+  lobbyCode?: string;
 }
 
 /**
@@ -92,6 +95,7 @@ export const MODE_CONFIGS: Record<GameMode, ModeConfig> = {
     checkOneTricks: false,   // Can switch heroes mid-match
     heroFilter: "all",
     accentColor: "emerald",
+    lobbyCode: "KS6KEJ",
   },
   
   regular_6v6: {
@@ -109,6 +113,7 @@ export const MODE_CONFIGS: Record<GameMode, ModeConfig> = {
     checkOneTricks: false,
     heroFilter: "all",
     accentColor: "orange",
+    lobbyCode: "NQ4XK",
   },
 };
 
