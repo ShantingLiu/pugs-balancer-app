@@ -111,4 +111,31 @@ describe("matchLogParser", () => {
     expect(awardTitles).toContain("Shield Shredder");
     expect(awardTitles).toContain("Secret Carry");
   });
+
+  it("extracts only the latest match when Overwatch appends a second 6v6 Open Queue game", () => {
+    const game2OpenQueue = `[00:10:00] ,match_start,0,King's Row,Hybrid,Team 1,Team 2
+[00:10:00] ,pug_config,6v6,open
+[00:10:05] ,hero_spawn,0,Team 2,Swoo,Reinhardt,0,0
+[00:11:00] ,hero_spawn,55.00,Team 2,Swoo,Kiriko,0,0
+[00:12:00] ,****,115.00,Team 2,Swoo,Kiriko,Team 1,Alpha,Mercy,Secondary Fire,90,True,0
+[00:13:00] ,round_end,180.00,1,Team 2,0,0,0,0,0,0
+[00:13:00] ,player_stat,180.00,1,Team 2,Swoo,Reinhardt,4,1,1,1200,200,900,0,50,0,800,1400,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,10,5,5,0,0,0.40,55.00
+[00:13:00] ,pug_player_extra,180.00,1,Team 2,Swoo,Reinhardt,Tank,0
+[00:13:00] ,player_stat,180.00,1,Team 2,Swoo,Kiriko,10,5,0,3000,400,2400,1800,40,0,200,0,8,4,1,1,3,3,1,6,0,0,9,0.30,0,0,0,90,40,50,0,0,0.45,125.00
+[00:13:00] ,pug_player_extra,180.00,1,Team 2,Swoo,Kiriko,Support,1650
+[00:13:00] ,match_end,180.00,1,0,0`;
+
+    const appendedLog = `${COLOSSEO_SAMPLE}\n${game2OpenQueue}`;
+    const parsed = parseMatchLog(appendedLog);
+
+    expect(parsed.map).toBe("King's Row");
+    expect(parsed.format).toBe("6v6 · open");
+    expect(parsed.totalKills).toBe(1);
+    expect(parsed.playerStats).toHaveLength(2);
+    expect(parsed.timeline.some((e) => e.type === "hero_swap" && e.hero === "Kiriko")).toBe(true);
+    // MVP aggregates across both Tank (Reinhardt) and Support (Kiriko) swaps for Swoo
+    const mvp = parsed.awards.find((a) => a.title === "Match MVP");
+    expect(mvp?.player).toBe("Swoo");
+    expect(mvp?.heroes).toEqual(["Reinhardt", "Kiriko"]);
+  });
 });

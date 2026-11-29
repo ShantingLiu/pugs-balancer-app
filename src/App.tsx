@@ -355,17 +355,22 @@ function App() {
                     {currentModeLabel} Custom Game Code
                   </div>
                   <div className="text-muted">
-                    <span className="font-semibold text-ink-2">1. Load lobby:</span> Click to copy{" "}
+                    <span className="font-semibold text-ink-2">1. Load preset:</span> Click to copy{" "}
                     <span className="font-mono font-semibold text-ink">{currentLobbyCode}</span>, then in Overwatch go to{" "}
-                    <span className="text-ink-2">Play → Custom Games → Create → Settings → Import Code</span>.
+                    <span className="text-ink-2">Play → Custom Games → Create → Settings → Import Code</span>{" "}
+                    (switch presets if you change between 5v5 and 6v6
+                    {gameMode === "regular_6v6"
+                      ? "; Role Lock is Off by default, or turn it On anytime"
+                      : ""}
+                    ).
                   </div>
                   <div className="text-muted">
                     <span className="font-semibold text-ink-2">2. Record logs:</span> In{" "}
-                    <span className="text-ink-2">Options → Gameplay → Custom Games - Workshop</span>, turn{" "}
-                    <span className="font-semibold text-ink">ON</span> both{" "}
+                    <span className="text-ink-2">Options → Gameplay → Custom Games - Workshop</span>, set{" "}
+                    <span className="font-semibold text-ink">On</span> for{" "}
                     <span className="text-ink-2">Enable Workshop Inspector</span> and{" "}
                     <span className="text-ink-2">Enable Workshop Inspector Log File</span>{" "}
-                    (saved in <span className="font-mono text-ink-2">Documents\Overwatch\Workshop</span> for the Timeline tab).
+                    — the Timeline tab loads them automatically.
                   </div>
                 </TooltipContent>
               </Tooltip>

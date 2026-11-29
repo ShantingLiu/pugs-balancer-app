@@ -59,10 +59,11 @@ export async function checkWorkshopLogsOnce(appLaunchedAt: number): Promise<{
     }
 
     const isWorkshopMode = session.gameMode !== "stadium_5v5";
+    const normalizedFormat = parsed.format?.toLowerCase() ?? "";
     const formatMatchesMode =
-      !parsed.format ||
-      (session.gameMode === "regular_5v5" && parsed.format.toLowerCase() === "5v5") ||
-      (session.gameMode === "regular_6v6" && parsed.format.toLowerCase() === "6v6");
+      !normalizedFormat ||
+      (session.gameMode === "regular_5v5" && normalizedFormat.includes("5v5")) ||
+      (session.gameMode === "regular_6v6" && normalizedFormat.includes("6v6"));
     const hasActiveTeams = team1Bts.length > 0 && team2Bts.length > 0;
     const isFreshSinceLaunch = latest.modifiedMs >= appLaunchedAt - 5000;
     const isFreshSinceBalance =
@@ -141,7 +142,6 @@ export async function checkWorkshopLogsOnce(appLaunchedAt: number): Promise<{
 
 /** Watches Documents/Overwatch/Workshop in Tauri for finished match logs (Regular 5v5 / 6v6 only). */
 export function useWorkshopWatcher(): { checkNow: () => Promise<void> } {
-  const autoWatchEnabled = useMatchLogStore((s) => s.autoWatchEnabled);
   const gameMode = useSessionStore((s) => s.gameMode);
   const appLaunchedAtRef = useRef(0);
   if (appLaunchedAtRef.current === 0) {
@@ -160,7 +160,7 @@ export function useWorkshopWatcher(): { checkNow: () => Promise<void> } {
   }, []);
 
   useEffect(() => {
-    if (!isTauri() || !autoWatchEnabled || gameMode === "stadium_5v5") return;
+    if (!isTauri() || gameMode === "stadium_5v5") return;
 
     void checkNow();
     const interval = window.setInterval(() => {
@@ -176,7 +176,7 @@ export function useWorkshopWatcher(): { checkNow: () => Promise<void> } {
       window.clearInterval(interval);
       window.removeEventListener("focus", onFocus);
     };
-  }, [autoWatchEnabled, gameMode, checkNow]);
+  }, [gameMode, checkNow]);
 
   return { checkNow };
 }

@@ -584,11 +584,46 @@ function buildMatchAwards(playerStats: PlayerMatchStat[]): MatchAward[] {
 }
 
 /**
+ * Slice a Workshop log down to the most recent match (from the last `match_start`,
+ * including an adjacent preceding `pug_config` row if present), so multiple games
+ * appended into the same Overwatch log file never bleed into one another.
+ */
+export function extractLatestMatchLog(rawLog: string): string {
+  const lines = rawLog
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  let lastMatchStartIdx = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const { payload } = stripWallTimestamp(lines[i]);
+    if (payload.startsWith("match_start,") || payload === "match_start") {
+      lastMatchStartIdx = i;
+    }
+  }
+
+  if (lastMatchStartIdx <= 0) {
+    return lines.join("\n");
+  }
+
+  // Keep a `pug_config` line if Overwatch emitted it immediately before `match_start`
+  let sliceStart = lastMatchStartIdx;
+  if (lastMatchStartIdx > 0) {
+    const { payload: prevPayload } = stripWallTimestamp(lines[lastMatchStartIdx - 1]);
+    if (prevPayload.startsWith("pug_config,") || prevPayload === "pug_config") {
+      sliceStart = lastMatchStartIdx - 1;
+    }
+  }
+
+  return lines.slice(sliceStart).join("\n");
+}
+
+/**
  * Parse an Overwatch Workshop / ScrimTime-style PUG match log into a structured
  * timeline, detected team fights, and post-match scoreboard.
  */
 export function parseMatchLog(rawLog: string): ParsedMatchLog {
-  const lines = rawLog
+  const lines = extractLatestMatchLog(rawLog)
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
@@ -628,7 +663,8 @@ export function parseMatchLog(rawLog: string): ParsedMatchLog {
     if (!eventType) continue;
 
     if (eventType === "pug_config") {
-      format = fields[1] || null;
+      const configParts = fields.slice(1).filter(Boolean);
+      format = configParts.length > 0 ? configParts.join(" · ") : null;
       continue;
     }
 

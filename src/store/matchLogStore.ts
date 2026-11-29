@@ -18,8 +18,6 @@ interface MatchLogState {
   rawInput: string;
   parsed: ParsedMatchLog | null;
   sourceName: string | null;
-  lastError: string | null;
-  autoWatchEnabled: boolean;
   autoRecordWins: boolean;
   customWorkshopDir: string;
   processedSignatures: string[];
@@ -28,7 +26,7 @@ interface MatchLogState {
 }
 
 interface MatchLogActions {
-  loadManualLog: (text: string, sourceName?: string) => boolean;
+  loadSampleLog: (text: string, sourceName?: string) => boolean;
   applyDetectedLog: (args: {
     signature: string;
     rawLog: string;
@@ -40,7 +38,6 @@ interface MatchLogActions {
   hasProcessedSignature: (signature: string) => boolean;
   clearLog: () => void;
   dismissAutoDetection: () => void;
-  setAutoWatchEnabled: (enabled: boolean) => void;
   setAutoRecordWins: (enabled: boolean) => void;
   setCustomWorkshopDir: (dir: string) => void;
   setLastCheckedAt: (ts: number) => void;
@@ -56,32 +53,23 @@ export const useMatchLogStore = create<MatchLogStore>()(
       rawInput: "",
       parsed: null,
       sourceName: null,
-      lastError: null,
-      autoWatchEnabled: true,
       autoRecordWins: true,
       customWorkshopDir: "",
       processedSignatures: [],
       lastAutoDetection: null,
       lastCheckedAt: null,
 
-      loadManualLog: (text: string, sourceName = "Manual Log") => {
-        if (!text.trim()) {
-          set({ lastError: "Paste or upload a Workshop match log first." });
-          return false;
-        }
+      loadSampleLog: (text: string, sourceName = "Sample Log") => {
+        if (!text.trim()) return false;
         const parsed = parseMatchLog(text);
         if (parsed.timeline.length === 0 && parsed.playerStats.length === 0) {
-          set({
-            lastError:
-              "No recognized Workshop log events found (expected rows like match_start, ****/kill, ultimate_start, player_stat).",
-          });
           return false;
         }
         set({
           rawInput: text,
           parsed,
           sourceName,
-          lastError: null,
+          lastAutoDetection: null,
         });
         return true;
       },
@@ -91,7 +79,6 @@ export const useMatchLogStore = create<MatchLogStore>()(
           rawInput: rawLog,
           parsed,
           sourceName: filename,
-          lastError: null,
           lastAutoDetection: banner,
           processedSignatures: [
             ...state.processedSignatures.filter((s) => s !== signature),
@@ -118,17 +105,12 @@ export const useMatchLogStore = create<MatchLogStore>()(
           rawInput: "",
           parsed: null,
           sourceName: null,
-          lastError: null,
           lastAutoDetection: null,
         });
       },
 
       dismissAutoDetection: () => {
         set({ lastAutoDetection: null });
-      },
-
-      setAutoWatchEnabled: (autoWatchEnabled: boolean) => {
-        set({ autoWatchEnabled });
       },
 
       setAutoRecordWins: (autoRecordWins: boolean) => {
@@ -146,7 +128,6 @@ export const useMatchLogStore = create<MatchLogStore>()(
     {
       name: "pugs-balancer-match-logs",
       partialize: (state) => ({
-        autoWatchEnabled: state.autoWatchEnabled,
         autoRecordWins: state.autoRecordWins,
         customWorkshopDir: state.customWorkshopDir,
         processedSignatures: state.processedSignatures,

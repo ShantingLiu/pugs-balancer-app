@@ -61,9 +61,59 @@ describe("workshopMatcher & automatic watcher", () => {
     usePlayerStore.setState(usePlayerStore.getInitialState());
   });
 
-  it("detects completed vs in-progress Workshop logs", () => {
+  it("detects completed vs in-progress Workshop logs, including appended matches", () => {
     expect(isFinishedWorkshopLog("[00:00:00] ,match_start,0,Colosseo,Push")).toBe(false);
     expect(isFinishedWorkshopLog(FINISHED_LOG)).toBe(true);
+
+    const unfinishedSecondMatch = `${FINISHED_LOG}\n[00:10:00] ,match_start,0,King's Row,Hybrid,Team 1,Team 2\n[00:10:01] ,pug_config,6v6,open`;
+    expect(isFinishedWorkshopLog(unfinishedSecondMatch)).toBe(false);
+  });
+
+  it("matches regular_6v6 even when pug_config includes role lock / open queue variant tags", async () => {
+    const t1 = [makePlayer("Alpha#1111"), makePlayer("Bravo#2222")];
+    const t2 = [makePlayer("Charlie#3333"), makePlayer("Delta#4444")];
+    const lastResult: TeamAssignment = {
+      team1: [
+        { player: t1[0], assignedRole: "Tank", effectiveSR: 3200 },
+        { player: t1[1], assignedRole: "DPS", effectiveSR: 3200 },
+      ],
+      team2: [
+        { player: t2[0], assignedRole: "DPS", effectiveSR: 3200 },
+        { player: t2[1], assignedRole: "Support", effectiveSR: 3200 },
+      ],
+      score: {
+        team1SR: 3200,
+        team2SR: 3200,
+        srDifference: 0,
+        archetypeParityMet: true,
+      },
+      warnings: [],
+    };
+
+    const now = Date.now();
+    useSessionStore.setState({
+      gameMode: "regular_6v6",
+      lobbyBattletags: [...t1, ...t2].map((p) => p.battletag),
+      lastResult,
+      lastBalancedAt: now - 1000,
+    });
+
+    const openQueue6v6Log = FINISHED_LOG.replace(
+      "[00:00:00] ,pug_config,5v5",
+      "[00:00:00] ,pug_config,6v6,open"
+    );
+
+    mockScanLatestWorkshopLog.mockResolvedValue({
+      path: "C:\\Users\\Test\\Documents\\Overwatch\\Workshop\\Log-6v6.txt",
+      filename: "Log-6v6.txt",
+      modifiedMs: now + 5000,
+      content: openQueue6v6Log,
+    });
+
+    const result = await checkWorkshopLogsOnce(now);
+    expect(result.status).toBe("loaded");
+    expect(useMatchLogStore.getState().lastAutoDetection?.recorded).toBe(true);
+    expect(useSessionStore.getState().totalWins.regular_6v6.get("Charlie#3333")).toBe(1);
   });
 
   it("maps flipped Overwatch lobby teams back to the app Team 1 / Team 2", () => {

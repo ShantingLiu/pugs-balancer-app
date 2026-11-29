@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { useMemo, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import {
   Award,
+  Check,
   Clock,
+  Copy,
   Crosshair,
   FileText,
   Flame,
@@ -14,7 +16,6 @@ import {
   Swords,
   Trash2,
   Trophy,
-  Upload,
   Users,
   Zap,
 } from "lucide-react";
@@ -23,7 +24,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Empty,
   EmptyDescription,
@@ -40,9 +40,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { AppSelect, type SelectOption } from "./AppSelect";
+import { MODE_CONFIGS } from "@engine/modeConfig";
 import { openWorkshopFolder } from "@services/workshopLogs";
 import { checkWorkshopLogsOnce } from "@hooks/useWorkshopWatcher";
 import { useMatchLogStore } from "@store/matchLogStore";
@@ -477,8 +477,8 @@ function TeamScoreboardCard({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sorted.map((stat) => (
-              <TableRow key={`${stat.round}-${stat.team}-${stat.player}-${stat.hero}`}>
+            {sorted.map((stat, idx) => (
+              <TableRow key={`${stat.round}-${stat.team}-${stat.player}-${stat.hero}-${idx}`}>
                 <TableCell className="font-semibold text-ink whitespace-nowrap">
                   {stat.player}
                 </TableCell>
@@ -529,37 +529,29 @@ function TeamScoreboardCard({
   );
 }
 
-/** Post-match Overwatch Workshop / ScrimTime log importer and timeline viewer. */
+/** Post-match Overwatch Workshop log timeline viewer (auto-loaded from Documents). */
 export function MatchTimelinePanel() {
   const parsed = useMatchLogStore((s) => s.parsed);
-  const storeRawInput = useMatchLogStore((s) => s.rawInput);
   const sourceName = useMatchLogStore((s) => s.sourceName);
-  const error = useMatchLogStore((s) => s.lastError);
-  const autoWatchEnabled = useMatchLogStore((s) => s.autoWatchEnabled);
-  const autoRecordWins = useMatchLogStore((s) => s.autoRecordWins);
   const lastAutoDetection = useMatchLogStore((s) => s.lastAutoDetection);
-  const loadManualLog = useMatchLogStore((s) => s.loadManualLog);
+  const loadSampleLog = useMatchLogStore((s) => s.loadSampleLog);
   const clearLog = useMatchLogStore((s) => s.clearLog);
   const dismissAutoDetection = useMatchLogStore((s) => s.dismissAutoDetection);
-  const setAutoWatchEnabled = useMatchLogStore((s) => s.setAutoWatchEnabled);
-  const setAutoRecordWins = useMatchLogStore((s) => s.setAutoRecordWins);
   const recordMatchResult = useSessionStore((s) => s.recordMatchResult);
   const gameMode = useSessionStore((s) => s.gameMode);
 
-  const [draftInput, setDraftInput] = useState(storeRawInput);
-  const [isDragging, setIsDragging] = useState(false);
   const [checkingFolder, setCheckingFolder] = useState(false);
+  const [copiedPreset, setCopiedPreset] = useState<string | null>(null);
 
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [teamFilter, setTeamFilter] = useState<string>("all");
   const [playerFilter, setPlayerFilter] = useState<string>("all");
   const [selectedFightId, setSelectedFightId] = useState<string | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const desktopMode = isTauri();
 
-  const loadLogText = (text: string, label?: string) => {
-    if (loadManualLog(text, label)) {
+  const handleLoadSample = () => {
+    if (loadSampleLog(SAMPLE_WORKSHOP_LOG, "Sample Log")) {
       setSelectedFightId(null);
       setCategoryFilter("all");
       setTeamFilter("all");
@@ -567,37 +559,20 @@ export function MatchTimelinePanel() {
     }
   };
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = typeof ev.target?.result === "string" ? ev.target.result : "";
-      setDraftInput(text);
-      loadLogText(text, file.name);
-    };
-    reader.readAsText(file);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const text = typeof ev.target?.result === "string" ? ev.target.result : "";
-      setDraftInput(text);
-      loadLogText(text, file.name);
-    };
-    reader.readAsText(file);
-  };
-
   const handleClear = () => {
     clearLog();
-    setDraftInput("");
     setSelectedFightId(null);
+  };
+
+  const handleCopyPresetCode = async (label: string, code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedPreset(code);
+      toast.success(`Copied ${label} lobby code: ${code}`);
+      setTimeout(() => setCopiedPreset(null), 1800);
+    } catch {
+      toast.info(`${label} lobby code: ${code}`);
+    }
   };
 
   const handleCheckFolder = async () => {
@@ -676,6 +651,9 @@ export function MatchTimelinePanel() {
   }, [parsed, selectedFight, categoryFilter, teamFilter, playerFilter]);
 
   if (!parsed) {
+    const code5v5 = MODE_CONFIGS.regular_5v5.lobbyCode ?? "KS6KEJ";
+    const code6v6 = MODE_CONFIGS.regular_6v6.lobbyCode ?? "NQ4XK";
+
     return (
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -684,131 +662,145 @@ export function MatchTimelinePanel() {
               Post-Match Timeline
             </h2>
             <p className="text-xs text-muted">
-              Paste or drop a Workshop / ScrimTime log from <span className="font-mono text-ink-2">Documents\Overwatch\Workshop</span> to break down team fights, ults, kills, and player stats. In Overwatch: <span className="text-ink-2">Options → Gameplay → Custom Games - Workshop</span> → turn <strong className="text-ink">ON</strong> <span className="text-ink-2">Enable Workshop Inspector</span> &amp; <span className="text-ink-2">Enable Workshop Inspector Log File</span>.
+              Match logs load automatically from{" "}
+              <span className="font-mono text-ink-2">Documents\Overwatch\Workshop</span>{" "}
+              when a Regular 5v5 or 6v6 game finishes.
             </p>
           </div>
           <div className="flex items-center gap-2">
+            {desktopMode && (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCheckFolder}
+                  disabled={checkingFolder}
+                >
+                  <RefreshCw
+                    data-icon="inline-start"
+                    className={checkingFolder ? "animate-spin" : undefined}
+                    aria-hidden="true"
+                  />
+                  <span>Check Now</span>
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  onClick={handleOpenWorkshopFolder}
+                >
+                  <FolderOpen data-icon="inline-start" aria-hidden="true" />
+                  <span>Open Folder</span>
+                </Button>
+              </>
+            )}
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => {
-                setDraftInput(SAMPLE_WORKSHOP_LOG);
-                loadLogText(SAMPLE_WORKSHOP_LOG, "Sample Log");
-              }}
+              onClick={handleLoadSample}
             >
               <FileText data-icon="inline-start" aria-hidden="true" />
               <span>Load Sample</span>
             </Button>
-            {desktopMode && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleCheckFolder}
-                disabled={checkingFolder}
-              >
-                <RefreshCw
-                  data-icon="inline-start"
-                  className={checkingFolder ? "animate-spin" : undefined}
-                  aria-hidden="true"
-                />
-                <span>Check Folder</span>
-              </Button>
-            )}
-            <Button
-              variant="sky"
-              size="sm"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload data-icon="inline-start" aria-hidden="true" />
-              <span>Upload Log</span>
-            </Button>
           </div>
         </div>
 
-        <div className="p-2.5 app-well flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex items-center gap-2 cursor-pointer text-ink-2">
-              <Checkbox
-                checked={autoWatchEnabled}
-                onCheckedChange={(checked) => setAutoWatchEnabled(checked === true)}
-              />
-              <span>Auto-load finished logs from Documents\Overwatch\Workshop</span>
-            </label>
-            <label className="inline-flex items-center gap-2 cursor-pointer text-ink-2">
-              <Checkbox
-                checked={autoRecordWins}
-                onCheckedChange={(checked) => setAutoRecordWins(checked === true)}
-              />
-              <span>Auto-record winning team</span>
-            </label>
-          </div>
-          {desktopMode ? (
-            <Button
-              variant="quiet"
-              size="xs"
-              onClick={handleOpenWorkshopFolder}
-            >
-              <FolderOpen data-icon="inline-start" aria-hidden="true" />
-              <span>Open Workshop Folder</span>
-            </Button>
-          ) : (
-            <span className="text-[11px] text-muted">
-              {gameMode === "stadium_5v5"
-                ? "Auto-watch is for Regular 5v5 / 6v6 (Stadium records results manually)"
-                : "Desktop app reads Documents\\Overwatch\\Workshop automatically in 5v5 / 6v6"}
-            </span>
-          )}
-        </div>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".txt,.csv,.log,text/plain,text/csv"
-          onChange={handleFileChange}
-          className="hidden"
-        />
-
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={handleDrop}
-          className={cn(
-            "rounded-card border-2 border-dashed p-3 transition-colors",
-            isDragging
-              ? "border-pink-edge bg-pink-soft/50"
-              : "border-rule bg-paper-2"
-          )}
-        >
-          <Textarea
-            aria-label="Workshop match log input"
-            value={draftInput}
-            onChange={(e) => setDraftInput(e.target.value)}
-            placeholder="Paste Workshop log rows here (e.g. [00:00:00] ,match_start,0,Colosseo,Push,Team 1,Team 2)..."
-            rows={7}
-            className="font-mono text-xs bg-paper"
-          />
-          <div className="flex items-center justify-between gap-3 pt-3">
-            <span className="text-xs text-muted">
-              Automatically decodes masked kill rows (<code className="text-ink-2">****</code>), ult durations, hero swaps, and team fights.
-            </span>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => loadLogText(draftInput)}
-            >
-              Build Timeline
-            </Button>
-          </div>
-        </div>
-
-        {error && (
-          <Alert variant="bad">
-            <AlertDescription>{error}</AlertDescription>
+        {gameMode === "stadium_5v5" && (
+          <Alert variant="info">
+            <AlertDescription>
+              Stadium 5v5 does not generate Workshop logs — switch to Regular 5v5 or Regular 6v6 to use automatic match tracking &amp; timelines.
+            </AlertDescription>
           </Alert>
         )}
+
+        <div className="p-4 app-well flex flex-col gap-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-heading">
+              How to Get Started with Automatic Match Logs
+            </h3>
+            {!desktopMode && (
+              <Badge variant="muted" className="text-[10px]">
+                Auto-load runs in Desktop App
+              </Badge>
+            )}
+          </div>
+
+          <ol className="space-y-3 text-xs text-ink-2">
+            <li className="p-3 rounded-well bg-paper border border-rule flex flex-col gap-1">
+              <div className="font-semibold text-ink">
+                1. Enable Workshop logging in Overwatch (one-time setup)
+              </div>
+              <p className="text-muted leading-relaxed">
+                Open Overwatch{" "}
+                <span className="text-ink-2 font-medium">
+                  Options → Gameplay → Custom Games - Workshop
+                </span>{" "}
+                and set both{" "}
+                <strong className="text-ink">Enable Workshop Inspector</strong> and{" "}
+                <strong className="text-ink">Enable Workshop Inspector Log File</strong>{" "}
+                to <strong className="text-ok">On</strong>.
+              </p>
+            </li>
+
+            <li className="p-3 rounded-well bg-paper border border-rule flex flex-col gap-2">
+              <div className="font-semibold text-ink">
+                2. Load the Custom Game preset for your game mode
+              </div>
+              <p className="text-muted leading-relaxed">
+                In Overwatch, go to{" "}
+                <span className="text-ink-2 font-medium">
+                  Play → Custom Games → Create → Settings → Import Code
+                </span>
+                . If you switch game modes (5v5 ↔ 6v6), make sure to load the matching preset for the new mode:
+              </p>
+              <div className="flex flex-wrap gap-2 pt-0.5">
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => handleCopyPresetCode("Regular 5v5", code5v5)}
+                  className="font-mono"
+                >
+                  <span className="font-sans text-muted">5v5:</span>
+                  <span className="font-bold text-ink">{code5v5}</span>
+                  {copiedPreset === code5v5 ? (
+                    <Check className="size-3 text-ok" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-3 text-muted" aria-hidden="true" />
+                  )}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  onClick={() => handleCopyPresetCode("Regular 6v6", code6v6)}
+                  className="font-mono"
+                >
+                  <span className="font-sans text-muted">6v6:</span>
+                  <span className="font-bold text-ink">{code6v6}</span>
+                  {copiedPreset === code6v6 ? (
+                    <Check className="size-3 text-ok" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-3 text-muted" aria-hidden="true" />
+                  )}
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted leading-relaxed">
+                In the 6v6 preset (<span className="font-mono text-ink-2">{code6v6}</span>), Role Lock is{" "}
+                <strong className="text-ink">Off</strong> by default, and you can turn it{" "}
+                <strong className="text-ink">On</strong> anytime in Overwatch without breaking log tracking.
+              </p>
+            </li>
+
+            <li className="p-3 rounded-well bg-paper border border-rule flex flex-col gap-1">
+              <div className="font-semibold text-ink">
+                3. Play your match — timelines load automatically
+              </div>
+              <p className="text-muted leading-relaxed">
+                No uploads needed. As soon as your match ends, Overwatch writes the log to{" "}
+                <span className="font-mono text-ink-2">Documents\Overwatch\Workshop</span>{" "}
+                and the app automatically loads your Timeline, Lobby Highlights, Superlatives, Fights, Scoreboard, and winning team.
+              </p>
+            </li>
+          </ol>
+        </div>
       </div>
     );
   }
@@ -818,14 +810,6 @@ export function MatchTimelinePanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".txt,.csv,.log,text/plain,text/csv"
-        onChange={handleFileChange}
-        className="hidden"
-      />
-
       {/* Header + Summary */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1.5">
@@ -874,14 +858,6 @@ export function MatchTimelinePanel() {
               {sourceName}
             </Badge>
           )}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Upload data-icon="inline-start" aria-hidden="true" />
-            <span>Upload New</span>
-          </Button>
           <Button variant="quiet" size="sm" onClick={handleClear}>
             <Trash2 data-icon="inline-start" aria-hidden="true" />
             <span>Clear</span>

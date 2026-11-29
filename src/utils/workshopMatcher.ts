@@ -1,5 +1,5 @@
 import { parseBattletag } from "@utils/heroUtils";
-import type { ParsedMatchLog } from "@utils/matchLogParser";
+import { extractLatestMatchLog, type ParsedMatchLog } from "@utils/matchLogParser";
 
 export interface LogMatchAssessment {
   orientation: "normal" | "flipped";
@@ -9,10 +9,11 @@ export interface LogMatchAssessment {
   isConfidentMatch: boolean;
 }
 
-/** Check whether a raw Overwatch Workshop log represents a finished match. */
+/** Check whether the latest match in a Workshop log has finished (`match_end` / `round_end`). */
 export function isFinishedWorkshopLog(rawLog: string): boolean {
-  if (!rawLog.trim()) return false;
-  return /(?:^|\n)(?:\[[^\]]+\]\s*,?\s*)?(?:match_end|round_end),/i.test(rawLog);
+  const latest = extractLatestMatchLog(rawLog);
+  if (!latest.trim()) return false;
+  return /(?:^|\n)(?:\[[^\]]+\]\s*,?\s*)?(?:match_end|round_end),/i.test(latest);
 }
 
 function extractShortNamesByTeam(
