@@ -107,7 +107,7 @@ export function Leaderboard() {
           <Trophy className="size-4 text-warn" aria-hidden="true" />
           Leaderboard
         </h3>
-        <Empty className="gap-2 p-4 md:p-4">
+        <Empty className="min-h-24 gap-2 p-4 md:p-4">
           <EmptyHeader className="gap-1">
             <EmptyDescription className="text-xs">
               No wins recorded yet.

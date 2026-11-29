@@ -103,18 +103,12 @@ export function StatsPanel() {
   return (
     <>
       {!hasData ? (
-        <div className="flex flex-col justify-between h-full gap-3">
-          <div>
-            <h3 className="text-sm font-bold text-heading mb-1.5">Session Stats</h3>
-            <p className="text-xs text-muted">
-              Stats will appear after games are played.
-            </p>
-          </div>
-          <Empty className="min-h-28 gap-2 p-4 md:p-4">
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold text-heading">Session Stats</h3>
+          <Empty className="min-h-24 gap-2 p-4 md:p-4">
             <EmptyHeader className="gap-1">
-              <EmptyDescription className="text-xs inline-flex items-center gap-2">
-                <span className="size-1.5 rounded-pill bg-pink-ink animate-ping shrink-0" aria-hidden="true" />
-                <span>Awaiting match recording...</span>
+              <EmptyDescription className="text-xs">
+                No stats recorded yet.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
