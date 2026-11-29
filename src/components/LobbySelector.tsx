@@ -227,6 +227,16 @@ export function LobbySelector() {
     });
   }, [filteredPlayers, lobbySet, sortBy]);
 
+  const inLobbyPlayers = useMemo(
+    () => sortedPlayers.filter((p) => lobbySet.has(p.battletag)),
+    [sortedPlayers, lobbySet]
+  );
+
+  const availablePlayers = useMemo(
+    () => sortedPlayers.filter((p) => !lobbySet.has(p.battletag)),
+    [sortedPlayers, lobbySet]
+  );
+
   const handleSelectAll = useCallback(() => {
     setLobby(allPlayers.map((p) => p.battletag));
   }, [allPlayers, setLobby]);
@@ -504,67 +514,118 @@ export function LobbySelector() {
 
         {/* Player list */}
         <div ref={playerListRef} className="app-player-scroll flex flex-col gap-2 max-h-[600px] overflow-y-auto py-1">
-          {sortedPlayers.map((player) => {
-            const inLobby = lobbySet.has(player.battletag);
-            const lobbyPlayer = lobbyPlayersMap.get(player.battletag);
-            return (
-              <div
-                key={player.battletag}
-                ref={(el) => {
-                  if (el) {
-                    playerCardRefs.current.set(player.battletag, el);
-                  }
-                }}
-                className={cn(
-                  "relative group rounded-well",
-                  selectedBattletag === player.battletag && "ring-2 ring-focus"
-                )}
-              >
-                <PlayerCard
-                  player={inLobby && lobbyPlayer ? lobbyPlayer : player}
-                  selected={inLobby}
-                  onClick={() => {
-                    // Clear highlight on click
-                    setSelectedBattletag(null);
-                    if (inLobby) {
-                      // If in lobby, clicking edits the player
-                      handleEditPlayer(player.battletag);
-                    } else {
-                      // If not in lobby, clicking adds them
-                      saveScrollPosition();
-                      addToLobby(player.battletag);
+          {sortedPlayers.length === 0 ? (
+            <p className="text-xs text-muted text-center py-6">
+              No players match your filters
+            </p>
+          ) : (
+            <>
+              {inLobbyPlayers.length > 0 && (
+                <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-sky-ink uppercase tracking-wider">
+                    <span>In Lobby</span>
+                    <Badge className="bg-sky-soft border-sky-edge text-sky-ink px-1.5 py-0 text-[10px] font-bold num">
+                      {inLobbyPlayers.length}
+                    </Badge>
+                  </span>
+                  <span className="text-[11px] text-muted">Click to edit</span>
+                </div>
+              )}
+              {inLobbyPlayers.map((player) => {
+                const lobbyPlayer = lobbyPlayersMap.get(player.battletag);
+                return (
+                  <div
+                    key={player.battletag}
+                    ref={(el) => {
+                      if (el) {
+                        playerCardRefs.current.set(player.battletag, el);
+                      }
+                    }}
+                    className={cn(
+                      "relative group rounded-well",
+                      selectedBattletag === player.battletag && "ring-2 ring-focus"
+                    )}
+                  >
+                    <PlayerCard
+                      player={lobbyPlayer ?? player}
+                      selected
+                      onClick={() => {
+                        setSelectedBattletag(null);
+                        handleEditPlayer(player.battletag);
+                      }}
+                      showControls
+                      onWeightClick={
+                        lobbyPlayer
+                          ? () => setWeightAdjustPlayer(lobbyPlayer)
+                          : undefined
+                      }
+                      headerAction={
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                shape="pill"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  saveScrollPosition();
+                                  removeFromLobby(player.battletag);
+                                }}
+                                className="size-6 ml-0.5 text-muted hover:bg-bad-soft hover:text-bad focus-visible:text-bad"
+                                aria-label={`Remove ${getDisplayName(player.battletag)} from lobby`}
+                              />
+                            }
+                          >
+                            <X aria-hidden="true" />
+                          </TooltipTrigger>
+                          <TooltipContent>Remove from lobby</TooltipContent>
+                        </Tooltip>
+                      }
+                    />
+                  </div>
+                );
+              })}
+
+              {availablePlayers.length > 0 && (
+                <div
+                  className={cn(
+                    "flex items-center justify-between gap-2 px-1",
+                    inLobbyPlayers.length > 0 ? "pt-2 mt-1 border-t border-rule" : "pt-0.5"
+                  )}
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-muted uppercase tracking-wider">
+                    <span>Not in Lobby</span>
+                    <Badge className="bg-paper-2 border-transparent text-muted px-1.5 py-0 text-[10px] font-bold num">
+                      {availablePlayers.length}
+                    </Badge>
+                  </span>
+                  <span className="text-[11px] text-muted">Click to add</span>
+                </div>
+              )}
+              {availablePlayers.map((player) => (
+                <div
+                  key={player.battletag}
+                  ref={(el) => {
+                    if (el) {
+                      playerCardRefs.current.set(player.battletag, el);
                     }
                   }}
-                  showControls={inLobby}
-                  onWeightClick={
-                    inLobby && lobbyPlayer
-                      ? () => setWeightAdjustPlayer(lobbyPlayer)
-                      : undefined
-                  }
-                  headerAction={
-                    inLobby ? (
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              shape="pill"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                saveScrollPosition();
-                                removeFromLobby(player.battletag);
-                              }}
-                              className="size-6 ml-0.5 text-muted hover:bg-bad-soft hover:text-bad focus-visible:text-bad"
-                              aria-label={`Remove ${getDisplayName(player.battletag)} from lobby`}
-                            />
-                          }
-                        >
-                          <X aria-hidden="true" />
-                        </TooltipTrigger>
-                        <TooltipContent>Remove from lobby</TooltipContent>
-                      </Tooltip>
-                    ) : (
+                  className={cn(
+                    "relative group rounded-well",
+                    selectedBattletag === player.battletag && "ring-2 ring-focus"
+                  )}
+                >
+                  <PlayerCard
+                    player={player}
+                    selected={false}
+                    onClick={() => {
+                      setSelectedBattletag(null);
+                      saveScrollPosition();
+                      addToLobby(player.battletag);
+                    }}
+                    showControls={false}
+                    headerAction={
                       <Tooltip>
                         <TooltipTrigger
                           render={
@@ -585,12 +646,12 @@ export function LobbySelector() {
                         </TooltipTrigger>
                         <TooltipContent>Edit player</TooltipContent>
                       </Tooltip>
-                    )
-                  }
-                />
-              </div>
-            );
-          })}
+                    }
+                  />
+                </div>
+              ))}
+            </>
+          )}
         </div>
 
         </div>

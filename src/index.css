@@ -668,8 +668,8 @@ input[type="range"].app-range::-moz-range-thumb {
 }
 
 .app-lobby-card--selected {
-  background: var(--color-cool-soft);
-  border-color: var(--color-team-2-edge);
+  background: var(--color-sky-soft);
+  border-color: var(--color-sky-edge);
   color: var(--color-ink);
 }
 

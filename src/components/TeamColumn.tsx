@@ -345,7 +345,7 @@ export function TeamColumn({
                               >
                                 <ArrowLeftRight aria-hidden="true" />
                               </TooltipTrigger>
-                              <TooltipContent>{isSwapSource ? "Cancel" : "Swap"}</TooltipContent>
+                              <TooltipContent side="bottom">{isSwapSource ? "Cancel" : "Swap"}</TooltipContent>
                             </Tooltip>
 
                             {/* Substitute button + portaled Popover */}
@@ -377,7 +377,7 @@ export function TeamColumn({
                                 >
                                   <RefreshCw aria-hidden="true" />
                                 </PopoverTrigger>
-                                <TooltipContent>Substitute</TooltipContent>
+                                <TooltipContent side="bottom">Substitute</TooltipContent>
                               </Tooltip>
 
                               <PopoverContent
@@ -444,7 +444,7 @@ export function TeamColumn({
                                 >
                                   <Pencil aria-hidden="true" />
                                 </TooltipTrigger>
-                                <TooltipContent>Edit</TooltipContent>
+                                <TooltipContent side="bottom">Edit</TooltipContent>
                               </Tooltip>
                             )}
                           </div>
