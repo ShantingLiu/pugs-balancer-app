@@ -994,7 +994,121 @@ input[type="range"].app-range::-moz-range-thumb {
   color: var(--color-ink-2);
 }
 
+/* Cursor-following ambient backdrop halo & per-card surface spotlight */
+.app-cursor-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+  background: radial-gradient(
+    364px circle at var(--world-x, 50%) var(--world-y, 35%),
+    rgba(236, 72, 153, 0.08) 0%,
+    rgba(56, 189, 248, 0.065) 36%,
+    transparent 70%
+  );
+}
+
+[data-mode="dark"] .app-cursor-stage {
+  background: radial-gradient(
+    392px circle at var(--world-x, 50%) var(--world-y, 35%),
+    rgba(244, 114, 182, 0.12) 0%,
+    rgba(56, 189, 248, 0.07) 36%,
+    transparent 70%
+  );
+}
+
+.app-cursor-stage[data-spotlight-active="true"] {
+  opacity: 1;
+}
+
+[data-slot="card"].app-surface,
+[data-slot="card"].app-team-1,
+[data-slot="card"].app-team-2 {
+  background-image: radial-gradient(
+    294px circle at var(--spot-x, -320px) var(--spot-y, -320px),
+    var(--card-spot-color, transparent),
+    transparent 74%
+  );
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out);
+}
+
+[data-slot="card"].app-surface {
+  background-color: var(--color-paper-2);
+}
+
+[data-mode="dark"] [data-slot="card"].app-surface {
+  background-color: rgba(30, 26, 48, 0.94);
+}
+
+[data-slot="card"].app-surface[data-spot-hover="true"] {
+  --card-spot-color: rgba(236, 72, 153, 0.065);
+  border-color: color-mix(in oklab, var(--color-pink-edge) 45%, var(--color-rule));
+}
+
+[data-mode="dark"] [data-slot="card"].app-surface[data-spot-hover="true"] {
+  --card-spot-color: rgba(244, 114, 182, 0.10);
+  border-color: color-mix(in oklab, var(--color-accent) 42%, var(--color-rule));
+}
+
+[data-slot="card"].app-team-1 {
+  background-color: var(--color-pink-soft);
+}
+
+[data-mode="dark"] [data-slot="card"].app-team-1,
+[data-mode="dark"] [data-slot="card"].app-team-2 {
+  background-color: rgba(30, 26, 48, 0.90);
+}
+
+[data-slot="card"].app-team-1[data-spot-hover="true"] {
+  --card-spot-color: rgba(236, 72, 153, 0.08);
+  border-color: color-mix(in oklab, var(--color-pink-edge) 55%, var(--color-team-1-edge));
+}
+
+[data-mode="dark"] [data-slot="card"].app-team-1[data-spot-hover="true"] {
+  --card-spot-color: rgba(244, 114, 182, 0.12);
+  border-color: rgba(244, 114, 182, 0.48);
+}
+
+[data-slot="card"].app-team-2 {
+  background-color: var(--color-sky-soft);
+}
+
+[data-slot="card"].app-team-2[data-spot-hover="true"] {
+  --card-spot-color: rgba(14, 165, 233, 0.08);
+  border-color: color-mix(in oklab, var(--color-sky-edge) 55%, var(--color-team-2-edge));
+}
+
+[data-mode="dark"] [data-slot="card"].app-team-2[data-spot-hover="true"] {
+  --card-spot-color: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-cursor-stage {
+    display: none;
+  }
+
+  [data-slot="card"].app-surface,
+  [data-slot="card"].app-team-1,
+  [data-slot="card"].app-team-2 {
+    background-image: none;
+  }
+}
+
 @media (forced-colors: active) {
+  .app-cursor-stage {
+    display: none;
+  }
+
+  [data-slot="card"].app-surface,
+  [data-slot="card"].app-team-1,
+  [data-slot="card"].app-team-2 {
+    background-image: none;
+  }
   .app-select-option[data-selected] {
     outline: 2px solid Highlight;
     outline-offset: -2px;

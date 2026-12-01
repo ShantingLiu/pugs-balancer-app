@@ -29,10 +29,10 @@ import { DraftView } from "@components/DraftView";
 import { MatchTimelinePanel } from "@components/MatchTimelinePanel";
 import { UpdateBanner } from "@components/UpdateBanner";
 import { useSessionStore } from "@store/sessionStore";
-import { useMatchLogStore } from "@store/matchLogStore";
 import { useSheetStore } from "@store/sheetStore";
 import { useTheme } from "@hooks/useTheme";
 import { useWorkshopWatcher } from "@hooks/useWorkshopWatcher";
+import { useCursorSpotlight } from "@hooks/useCursorSpotlight";
 import { MODE_CONFIGS } from "@engine/modeConfig";
 import { APP_VERSION } from "@config/appInfo";
 import { performSync, applySyncResult } from "@services/sheetSync";
@@ -60,9 +60,10 @@ function App() {
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
-  const hasLoadedTimeline = useMatchLogStore((state) => state.parsed !== null);
+  const spotlightStageRef = useRef<HTMLDivElement>(null);
 
   useWorkshopWatcher();
+  useCursorSpotlight(spotlightStageRef);
 
   const handleUpdateFound = useCallback((found: Update) => {
     setPendingUpdate((prev) => {
@@ -215,13 +216,7 @@ function App() {
             Draft
           </TabsTrigger>
           <TabsTrigger value="timeline" activeVariant="primary" className="py-2.5">
-            <span>Timeline</span>
-            {hasLoadedTimeline && (
-              <span
-                className="size-2 rounded-pill bg-ok shrink-0"
-                aria-label="Match log loaded"
-              />
-            )}
+            Timeline
           </TabsTrigger>
         </TabsList>
 
@@ -278,10 +273,15 @@ function App() {
   );
 
   return (
-    <div className="app-shell h-dvh overflow-hidden bg-paper text-ink flex flex-col">
+    <div className="app-shell relative h-dvh overflow-hidden bg-paper text-ink flex flex-col">
+      <div
+        ref={spotlightStageRef}
+        className="app-cursor-stage"
+        aria-hidden="true"
+      />
       <header
         data-tauri-drag-region
-        className="app-toolbar shrink-0 select-none flex items-center"
+        className="app-toolbar relative z-[1] shrink-0 select-none flex items-center"
       >
         <div
           data-tauri-drag-region
@@ -453,7 +453,7 @@ function App() {
         onCancel={() => setSyncDiff(null)}
       />
 
-      <div className="app-scroll-viewport flex-1 min-h-0 overflow-y-auto overflow-x-clip flex flex-col justify-between">
+      <div className="app-scroll-viewport relative z-[1] flex-1 min-h-0 overflow-y-auto overflow-x-clip flex flex-col justify-between">
         <div>
           <UpdateBanner
             externalUpdate={pendingUpdate}
