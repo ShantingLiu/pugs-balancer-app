@@ -763,11 +763,18 @@ export function MatchTimelinePanel() {
                     <span className="font-sans text-muted">5v5:</span>
                     <span className="font-mono font-bold text-ink">{code5v5}</span>
                   </span>
-                  {copiedPreset === code5v5 ? (
-                    <Check className="size-3 text-ok shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Copy className="size-3 text-muted shrink-0" aria-hidden="true" />
-                  )}
+                  <span
+                    className="t-icon-swap size-3 shrink-0"
+                    data-state={copiedPreset === code5v5 ? "b" : "a"}
+                    aria-hidden="true"
+                  >
+                    <span className="t-icon" data-icon="a">
+                      <Copy className="size-3 text-muted" />
+                    </span>
+                    <span className="t-icon" data-icon="b">
+                      <Check className="size-3 text-ok" />
+                    </span>
+                  </span>
                 </Button>
                 <Button
                   variant="secondary"
@@ -779,11 +786,18 @@ export function MatchTimelinePanel() {
                     <span className="font-sans text-muted">6v6:</span>
                     <span className="font-mono font-bold text-ink">{code6v6}</span>
                   </span>
-                  {copiedPreset === code6v6 ? (
-                    <Check className="size-3 text-ok shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Copy className="size-3 text-muted shrink-0" aria-hidden="true" />
-                  )}
+                  <span
+                    className="t-icon-swap size-3 shrink-0"
+                    data-state={copiedPreset === code6v6 ? "b" : "a"}
+                    aria-hidden="true"
+                  >
+                    <span className="t-icon" data-icon="a">
+                      <Copy className="size-3 text-muted" />
+                    </span>
+                    <span className="t-icon" data-icon="b">
+                      <Check className="size-3 text-ok" />
+                    </span>
+                  </span>
                 </Button>
               </div>
               <p className="text-[11px] text-muted leading-relaxed">

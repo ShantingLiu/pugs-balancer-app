@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useRef, useLayoutEffect } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef, useLayoutEffect } from "react";
 import { Eye, EyeOff, Pencil, Search, Star, Users, X } from "lucide-react";
 import { usePlayerStore } from "@store/playerStore";
 import { useSessionStore } from "@store/sessionStore";
@@ -24,7 +24,9 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { Kbd } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
+import { hasOpenModal, isEditableTarget } from "@utils/shortcuts";
 import {
   Tooltip,
   TooltipContent,
@@ -84,6 +86,7 @@ export function LobbySelector() {
 
   const playerCardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const playerListRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const scrollPositionRef = useRef<number>(0);
   const shouldRestoreScrollRef = useRef<boolean>(false);
@@ -117,6 +120,22 @@ export function LobbySelector() {
       shouldRestoreScrollRef.current = false;
     }
   }, [lobbyBattletags]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (hasOpenModal()) return;
+      const isCtrlK = (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k";
+      const isSlash = !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "/" && !isEditableTarget(e.target);
+      if (isCtrlK || isSlash) {
+        if (!searchInputRef.current) return;
+        e.preventDefault();
+        searchInputRef.current.focus();
+        searchInputRef.current.select();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const saveScrollPosition = useCallback(() => {
     if (playerListRef.current) {
@@ -455,14 +474,24 @@ export function LobbySelector() {
             <Search aria-hidden="true" />
           </InputGroupAddon>
           <InputGroupInput
+            ref={searchInputRef}
             type="text"
             placeholder="Search players or heroes..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                if (searchTerm) {
+                  setSearchTerm("");
+                } else {
+                  e.currentTarget.blur();
+                }
+              }
+            }}
             aria-label="Search players or heroes"
             className="text-xs font-semibold"
           />
-          {searchTerm && (
+          {searchTerm ? (
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
@@ -471,6 +500,10 @@ export function LobbySelector() {
               >
                 <X aria-hidden="true" />
               </InputGroupButton>
+            </InputGroupAddon>
+          ) : (
+            <InputGroupAddon align="inline-end" className="pointer-events-none">
+              <Kbd aria-hidden="true">/</Kbd>
             </InputGroupAddon>
           )}
         </InputGroup>

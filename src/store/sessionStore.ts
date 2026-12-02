@@ -96,6 +96,9 @@ interface SessionState {
   /** Color mode preference */
   colorMode: ColorMode;
 
+  /** Accessibility preference: disable moving background and reduce motion */
+  reducedMotion: boolean;
+
   /** Whether draft mode is active (captain pick flow) */
   draftMode: boolean;
 }
@@ -195,6 +198,7 @@ interface SessionActions {
   setLayoutMode: (mode: LayoutMode) => void;
   toggleColorMode: () => void;
   setColorMode: (mode: ColorMode) => void;
+  setReducedMotion: (reduced: boolean) => void;
 
   // Update all references when a player is renamed
   renamePlayerInSession: (oldBattletag: string, newBattletag: string) => void;
@@ -269,9 +273,10 @@ const sessionStorage = {
         parsed.state.gameMode = parsed.state.gameMode || "stadium_5v5";
         // Default draftMode for existing sessions
         parsed.state.draftMode = parsed.state.draftMode ?? false;
-        // Default layoutMode and colorMode for existing sessions
+        // Default layoutMode, colorMode, and reducedMotion for existing sessions
         parsed.state.layoutMode = parsed.state.layoutMode || "sidebar-left";
         parsed.state.colorMode = parsed.state.colorMode || "dark";
+        parsed.state.reducedMotion = parsed.state.reducedMotion ?? false;
       }
       return parsed;
     } catch (e) {
@@ -367,6 +372,7 @@ const initialState: SessionState = {
   fontScale: "normal" as const,
   layoutMode: "sidebar-left" as const,
   colorMode: "dark" as const,
+  reducedMotion: false,
   draftMode: false,
 };
 
@@ -1564,6 +1570,10 @@ export const useSessionStore = create<SessionStore>()(
 
       setColorMode: (mode: ColorMode) => {
         set({ colorMode: mode });
+      },
+
+      setReducedMotion: (reducedMotion: boolean) => {
+        set({ reducedMotion });
       },
 
       // Update all references when a player is renamed

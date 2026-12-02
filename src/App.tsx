@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Kbd } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -23,6 +24,9 @@ import { Leaderboard } from "@components/Leaderboard";
 import { SpectatorsList } from "@components/SpectatorsList";
 import { HeaderMenu } from "@components/HeaderMenu";
 import { WindowControls } from "@components/WindowControls";
+import { AtmosphericBackground } from "@components/AtmosphericBackground";
+import { KeyboardShortcutsModal } from "@components/KeyboardShortcutsModal";
+import { hasOpenModal, isEditableTarget } from "@utils/shortcuts";
 import { SyncDiffModal } from "@components/SyncDiffModal";
 import { SheetSetupModal } from "@components/SheetSetupModal";
 import { DraftView } from "@components/DraftView";
@@ -50,6 +54,7 @@ function App() {
   const layoutMode = useSessionStore((state) => state.layoutMode);
   const colorMode = useSessionStore((state) => state.colorMode);
   const setColorMode = useSessionStore((state) => state.setColorMode);
+  const reducedMotion = useSessionStore((state) => state.reducedMotion);
   const gameMode = useSessionStore((state) => state.gameMode);
   const theme = useTheme();
   const spreadsheetId = useSheetStore((s) => s.spreadsheetId);
@@ -57,6 +62,7 @@ function App() {
   const [syncDiff, setSyncDiff] = useState<SyncDiff | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [showSheetSetup, setShowSheetSetup] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -144,10 +150,14 @@ function App() {
     };
   }, [fontScale]);
 
-  // Sync light/dark color mode to root dataset
+  // Sync light/dark color mode and reduced motion to root dataset
   useEffect(() => {
     document.documentElement.dataset.mode = colorMode;
   }, [colorMode]);
+
+  useEffect(() => {
+    document.documentElement.dataset.reducedMotion = reducedMotion ? "true" : "false";
+  }, [reducedMotion]);
 
   const currentModeConfig = MODE_CONFIGS[gameMode];
   const currentModeLabel = currentModeConfig.label;
@@ -165,9 +175,44 @@ function App() {
     }
   }, [currentLobbyCode, currentModeLabel]);
 
+  // Global keyboard shortcuts (1/2/3 tabs, C copy code, Ctrl+Shift+L theme, ? help)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.key.toLowerCase() === "l") {
+        e.preventDefault();
+        setColorMode(colorMode === "dark" ? "light" : "dark");
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isEditableTarget(e.target) || hasOpenModal()) return;
+
+      if (e.key === "?") {
+        e.preventDefault();
+        setShowShortcuts(true);
+      } else if (e.key === "1") {
+        e.preventDefault();
+        setShowTimeline(false);
+        setDraftMode(false);
+      } else if (e.key === "2") {
+        e.preventDefault();
+        setShowTimeline(false);
+        setDraftMode(true);
+      } else if (e.key === "3") {
+        e.preventDefault();
+        setShowTimeline(true);
+      } else if (e.key.toLowerCase() === "c" && currentLobbyCode) {
+        e.preventDefault();
+        void handleCopyLobbyCode();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [colorMode, setColorMode, setDraftMode, currentLobbyCode, handleCopyLobbyCode]);
+
   const importerSection = (
     <Card variant="surface">
-      <CardContent className="pt-5">
+      <CardContent className="py-3.5 px-4">
         <CsvImporter />
       </CardContent>
     </Card>
@@ -207,25 +252,44 @@ function App() {
         }}
         className="gap-5"
       >
-        <TabsList aria-label="Team planning mode">
-          <TabsTrigger value="balance" activeVariant="primary" className="py-2.5">
-            Balance
-          </TabsTrigger>
-          <TabsTrigger value="draft" activeVariant="sky" className="py-2.5">
-            Draft
-          </TabsTrigger>
-          <TabsTrigger value="timeline" activeVariant="primary" className="py-2.5">
-            <span>Timeline</span>
-            {hasLoadedTimeline && (
-              <span
-                className="size-2 rounded-pill bg-ok shrink-0"
-                aria-label="Match log loaded"
-              />
-            )}
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <TabsList
+            aria-label="Team planning mode"
+            className="app-segmented-track w-full sm:w-auto rounded-well p-1 gap-1"
+          >
+            <TabsTrigger
+              value="balance"
+              activeVariant="primary"
+              className="rounded-[calc(var(--radius-well)-2px)] px-4 py-1.5 text-sm sm:flex-none"
+            >
+              Balance
+            </TabsTrigger>
+            <TabsTrigger
+              value="draft"
+              activeVariant="sky"
+              className="rounded-[calc(var(--radius-well)-2px)] px-4 py-1.5 text-sm sm:flex-none"
+            >
+              Draft
+            </TabsTrigger>
+            <TabsTrigger
+              value="timeline"
+              activeVariant="primary"
+              className="rounded-[calc(var(--radius-well)-2px)] px-4 py-1.5 text-sm sm:flex-none"
+            >
+              <span>Timeline</span>
+              {hasLoadedTimeline && (
+                <span
+                  className="size-2 rounded-pill bg-ok shrink-0"
+                  aria-label="Match log loaded"
+                />
+              )}
+            </TabsTrigger>
+          </TabsList>
 
-        <TabsContent value="draft">
+          {activeWorkspaceTab === "balance" && <BalanceButton compact />}
+        </div>
+
+        <TabsContent value="draft" className="t-panel-enter">
           <Card variant="surface">
             <CardContent className="pt-5">
               <DraftView />
@@ -233,14 +297,11 @@ function App() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="balance" className="flex flex-col gap-5">
-          <div>
-            <BalanceButton />
-          </div>
+        <TabsContent value="balance" className="t-panel-enter flex flex-col gap-5">
           <TeamDisplay result={lastResult} />
         </TabsContent>
 
-        <TabsContent value="timeline">
+        <TabsContent value="timeline" className="t-panel-enter">
           <Card variant="surface">
             <CardContent className="pt-5">
               <MatchTimelinePanel />
@@ -278,10 +339,11 @@ function App() {
   );
 
   return (
-    <div className="app-shell h-dvh overflow-hidden bg-paper text-ink flex flex-col">
+    <div className="app-shell relative h-dvh overflow-hidden bg-paper text-ink flex flex-col">
+      <AtmosphericBackground />
       <header
         data-tauri-drag-region
-        className="app-toolbar shrink-0 select-none flex items-center"
+        className="app-toolbar relative z-10 shrink-0 select-none flex items-center"
       >
         <div
           data-tauri-drag-region
@@ -343,18 +405,26 @@ function App() {
                     <span className="text-muted font-sans font-semibold">Code</span>
                     <span className="font-mono font-bold tracking-wider text-ink">{currentLobbyCode}</span>
                   </span>
-                  {copiedCode ? (
-                    <Check className="size-3.5 text-ok shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Copy className="size-3.5 text-muted shrink-0" aria-hidden="true" />
-                  )}
+                  <span
+                    className="t-icon-swap size-3.5 shrink-0"
+                    data-state={copiedCode ? "b" : "a"}
+                    aria-hidden="true"
+                  >
+                    <span className="t-icon" data-icon="a">
+                      <Copy className="size-3.5 text-muted" />
+                    </span>
+                    <span className="t-icon" data-icon="b">
+                      <Check className="size-3.5 text-ok" />
+                    </span>
+                  </span>
                 </TooltipTrigger>
                 <TooltipContent
                   side="bottom"
                   className="max-w-80 whitespace-normal rounded-well px-3 py-2.5 text-left font-normal leading-relaxed space-y-1.5"
                 >
-                  <div className="font-semibold text-ink">
-                    {currentModeLabel} Custom Game Code
+                  <div className="flex items-center justify-between gap-2 font-semibold text-ink">
+                    <span>{currentModeLabel} Custom Game Code</span>
+                    <Kbd>C</Kbd>
                   </div>
                   <div className="text-muted">
                     <span className="font-semibold text-ink-2">1. Load preset:</span> Click to copy{" "}
@@ -389,7 +459,13 @@ function App() {
                   />
                 }
               >
-                <span className="size-2 rounded-pill bg-current animate-pulse" aria-hidden="true" />
+                <span
+                className={cn(
+                  "size-2 rounded-pill bg-current",
+                  !reducedMotion && "animate-pulse"
+                )}
+                aria-hidden="true"
+              />
                 {currentModeLabel}
               </TooltipTrigger>
               <TooltipContent
@@ -436,6 +512,7 @@ function App() {
               onOpenSheets={() => setShowSheetSetup(true)}
               onSync={handleSync}
               onUpdateFound={handleUpdateFound}
+              onOpenShortcuts={() => setShowShortcuts(true)}
             />
           </div>
         </div>
@@ -455,7 +532,13 @@ function App() {
         onCancel={() => setSyncDiff(null)}
       />
 
-      <div className="app-scroll-viewport flex-1 min-h-0 overflow-y-auto overflow-x-clip flex flex-col justify-between">
+      {/* Keyboard shortcuts guide */}
+      <KeyboardShortcutsModal
+        isOpen={showShortcuts}
+        onClose={() => setShowShortcuts(false)}
+      />
+
+      <div className="app-scroll-viewport relative z-10 flex-1 min-h-0 overflow-y-auto overflow-x-clip flex flex-col justify-between">
         <div>
           <UpdateBanner
             externalUpdate={pendingUpdate}

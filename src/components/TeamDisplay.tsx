@@ -190,8 +190,8 @@ export function TeamDisplay({ result }: TeamDisplayProps) {
 
     if (preAssigned.length === 0) {
       return (
-        <Card variant="surface" className="p-5">
-          <Empty>
+        <Card variant="surface" className="app-matchup-arena p-5">
+          <Empty className="relative z-10">
             <EmptyHeader>
               <EmptyMedia
                 variant="icon"
@@ -274,83 +274,143 @@ export function TeamDisplay({ result }: TeamDisplayProps) {
   const srDifference = Math.abs(team1AvgSR - team2AvgSR);
 
   const hasErrorWarnings = warnings.some((w) => w.severity === "error");
+  const reshuffleKey = `${team1.map((a) => `${a.player.battletag}:${a.assignedRole}`).join(",")}|${team2.map((a) => `${a.player.battletag}:${a.assignedRole}`).join(",")}`;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div key={reshuffleKey} className="t-panel-enter flex flex-col gap-5">
       {/* Matchup summary bar */}
-      {hasTeams && (
-        <Card variant="surface" className="p-5">
-          <CardContent className="p-0">
-            <div className="grid grid-cols-3 items-center gap-4 text-center">
-              <div>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <div className="text-2xl md:text-3xl font-extrabold app-display text-pink-ink inline-block" />
-                    }
-                  >
-                    {formatRankOnly(team1AvgSR, gameMode)}
-                  </TooltipTrigger>
-                  <TooltipContent>{`${team1AvgSR.toFixed(0)} SR`}</TooltipContent>
-                </Tooltip>
-                <div className="text-xs font-bold text-muted uppercase tracking-wider mt-0.5 flex items-center justify-center gap-1">
-                  {team1AvgSR > team2AvgSR && srDifference >= 25 && (
-                    <Tooltip>
-                      <TooltipTrigger render={<span className="inline-flex text-warn" />}>
-                        <Star className="size-3 fill-current shrink-0" aria-label="Favored" />
-                      </TooltipTrigger>
-                      <TooltipContent>Favored</TooltipContent>
-                    </Tooltip>
-                  )}
-                  <span>Team 1 MMR</span>
+      {hasTeams && (() => {
+        const signedDiff = team2AvgSR - team1AvgSR;
+        const meterRatio = Math.min(Math.abs(signedDiff) / 250, 1);
+        const halfWidthPct = Math.max(meterRatio * 50, srDifference >= 25 ? 4 : 0);
+        const fairnessLabel =
+          srDifference < 25
+            ? "Dead even"
+            : srDifference <= 50
+            ? "Tight match"
+            : srDifference <= 100
+            ? "Slight edge"
+            : "Wide spread";
+
+        return (
+          <Card variant="surface" className="app-matchup-arena p-5">
+            <CardContent className="relative z-10 p-0 flex flex-col gap-4">
+              <div className="grid grid-cols-3 items-center gap-4 text-center">
+                <div>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <div className="text-2xl md:text-3xl font-extrabold app-display text-pink-ink inline-block" />
+                      }
+                    >
+                      {formatRankOnly(team1AvgSR, gameMode)}
+                    </TooltipTrigger>
+                    <TooltipContent>{`${team1AvgSR.toFixed(0)} SR`}</TooltipContent>
+                  </Tooltip>
+                  <div className="text-xs font-bold text-muted uppercase tracking-wider mt-0.5 flex items-center justify-center gap-1">
+                    {team1AvgSR > team2AvgSR && srDifference >= 25 && (
+                      <Tooltip>
+                        <TooltipTrigger render={<span className="inline-flex text-warn" />}>
+                          <Star className="size-3 fill-current shrink-0" aria-label="Favored" />
+                        </TooltipTrigger>
+                        <TooltipContent>Favored</TooltipContent>
+                      </Tooltip>
+                    )}
+                    <span>Team 1 MMR</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-center">
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <Badge
+                          variant={srDifference <= 50 ? "ok" : srDifference <= 100 ? "warn" : "bad"}
+                          className="gap-1.5 px-3 py-1 text-xs md:text-sm font-bold app-display"
+                        />
+                      }
+                    >
+                      <span className="size-1.5 rounded-pill bg-current shrink-0" aria-hidden="true" />
+                      {srDifference < 25 ? <span>Even</span> : <span>Δ {srDifference.toFixed(0)} SR</span>}
+                    </TooltipTrigger>
+                    <TooltipContent>{`${srDifference.toFixed(0)} SR difference`}</TooltipContent>
+                  </Tooltip>
+                  <div className="text-xs font-semibold text-muted mt-1">{fairnessLabel}</div>
+                </div>
+
+                <div>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <div className="text-2xl md:text-3xl font-extrabold app-display text-sky-ink inline-block" />
+                      }
+                    >
+                      {formatRankOnly(team2AvgSR, gameMode)}
+                    </TooltipTrigger>
+                    <TooltipContent>{`${team2AvgSR.toFixed(0)} SR`}</TooltipContent>
+                  </Tooltip>
+                  <div className="text-xs font-bold text-muted uppercase tracking-wider mt-0.5 flex items-center justify-center gap-1">
+                    {team2AvgSR > team1AvgSR && srDifference >= 25 && (
+                      <Tooltip>
+                        <TooltipTrigger render={<span className="inline-flex text-warn" />}>
+                          <Star className="size-3 fill-current shrink-0" aria-label="Favored" />
+                        </TooltipTrigger>
+                        <TooltipContent>Favored</TooltipContent>
+                      </Tooltip>
+                    )}
+                    <span>Team 2 MMR</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-col items-center">
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Badge
-                        variant={srDifference <= 50 ? "ok" : srDifference <= 100 ? "warn" : "bad"}
-                        className="gap-1.5 px-3 py-1 text-xs md:text-sm font-bold app-display"
-                      />
-                    }
-                  >
-                    <span className="size-1.5 rounded-pill bg-current shrink-0" aria-hidden="true" />
-                    {srDifference < 25 ? <span>Even</span> : <span>Δ {srDifference.toFixed(0)} SR</span>}
-                  </TooltipTrigger>
-                  <TooltipContent>{`${srDifference.toFixed(0)} SR difference`}</TooltipContent>
-                </Tooltip>
-                <div className="text-xs font-semibold text-muted mt-1">Difference</div>
-              </div>
-
-              <div>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <div className="text-2xl md:text-3xl font-extrabold app-display text-sky-ink inline-block" />
-                    }
-                  >
-                    {formatRankOnly(team2AvgSR, gameMode)}
-                  </TooltipTrigger>
-                  <TooltipContent>{`${team2AvgSR.toFixed(0)} SR`}</TooltipContent>
-                </Tooltip>
-                <div className="text-xs font-bold text-muted uppercase tracking-wider mt-0.5 flex items-center justify-center gap-1">
-                  {team2AvgSR > team1AvgSR && srDifference >= 25 && (
-                    <Tooltip>
-                      <TooltipTrigger render={<span className="inline-flex text-warn" />}>
-                        <Star className="size-3 fill-current shrink-0" aria-label="Favored" />
-                      </TooltipTrigger>
-                      <TooltipContent>Favored</TooltipContent>
-                    </Tooltip>
+              {/* SR balance tug-of-war meter */}
+              <div className="flex flex-col gap-1.5">
+                <div
+                  className="app-balance-meter-track relative h-2 w-full rounded-pill overflow-hidden"
+                  role="img"
+                  aria-label={`SR balance meter: ${
+                    srDifference < 25
+                      ? "teams are even"
+                      : `${team1AvgSR > team2AvgSR ? "Team 1" : "Team 2"} favored by ${srDifference.toFixed(0)} SR`
+                  }`}
+                >
+                  {srDifference < 25 ? (
+                    <span
+                      className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-6 rounded-pill bg-ok/75"
+                      aria-hidden="true"
+                    />
+                  ) : signedDiff < 0 ? (
+                    <span
+                      className="absolute top-0 bottom-0 rounded-l-pill bg-accent transition-all duration-300"
+                      style={{ right: "50%", width: `${halfWidthPct}%` }}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <span
+                      className="absolute top-0 bottom-0 rounded-r-pill bg-sky transition-all duration-300"
+                      style={{ left: "50%", width: `${halfWidthPct}%` }}
+                      aria-hidden="true"
+                    />
                   )}
-                  <span>Team 2 MMR</span>
+                  <span
+                    className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-ink/45"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-muted px-0.5">
+                  <span className={team1AvgSR > team2AvgSR && srDifference >= 25 ? "text-pink-ink" : undefined}>
+                    Team 1
+                  </span>
+                  <span>Parity</span>
+                  <span className={team2AvgSR > team1AvgSR && srDifference >= 25 ? "text-sky-ink" : undefined}>
+                    Team 2
+                  </span>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Warnings */}
       {warnings.length > 0 && <WarningsPanel warnings={warnings} compact />}
