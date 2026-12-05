@@ -13,6 +13,7 @@ import { getModeConfig } from "@engine/modeConfig";
 
 export type LayoutMode = "sidebar-left" | "teams-left" | "wide-teams" | "three-col";
 export type ColorMode = "light" | "dark";
+export type SecretTheme = "aurora" | null;
 
 interface SessionState {
   /** Current game mode */
@@ -98,6 +99,9 @@ interface SessionState {
 
   /** Accessibility preference: disable moving background and reduce motion */
   reducedMotion: boolean;
+
+  /** Secret cheat-code theme override (null = default theme) */
+  secretTheme: SecretTheme;
 
   /** Whether draft mode is active (captain pick flow) */
   draftMode: boolean;
@@ -199,6 +203,7 @@ interface SessionActions {
   toggleColorMode: () => void;
   setColorMode: (mode: ColorMode) => void;
   setReducedMotion: (reduced: boolean) => void;
+  setSecretTheme: (theme: SecretTheme) => void;
 
   // Update all references when a player is renamed
   renamePlayerInSession: (oldBattletag: string, newBattletag: string) => void;
@@ -277,6 +282,7 @@ const sessionStorage = {
         parsed.state.layoutMode = parsed.state.layoutMode || "sidebar-left";
         parsed.state.colorMode = parsed.state.colorMode || "dark";
         parsed.state.reducedMotion = parsed.state.reducedMotion ?? false;
+        parsed.state.secretTheme = parsed.state.secretTheme === "aurora" ? "aurora" : null;
       }
       return parsed;
     } catch (e) {
@@ -373,6 +379,7 @@ const initialState: SessionState = {
   layoutMode: "sidebar-left" as const,
   colorMode: "dark" as const,
   reducedMotion: false,
+  secretTheme: null as SecretTheme,
   draftMode: false,
 };
 
@@ -1574,6 +1581,10 @@ export const useSessionStore = create<SessionStore>()(
 
       setReducedMotion: (reducedMotion: boolean) => {
         set({ reducedMotion });
+      },
+
+      setSecretTheme: (secretTheme: SecretTheme) => {
+        set({ secretTheme });
       },
 
       // Update all references when a player is renamed

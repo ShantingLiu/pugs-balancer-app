@@ -55,6 +55,8 @@ function App() {
   const colorMode = useSessionStore((state) => state.colorMode);
   const setColorMode = useSessionStore((state) => state.setColorMode);
   const reducedMotion = useSessionStore((state) => state.reducedMotion);
+  const secretTheme = useSessionStore((state) => state.secretTheme);
+  const setSecretTheme = useSessionStore((state) => state.setSecretTheme);
   const gameMode = useSessionStore((state) => state.gameMode);
   const theme = useTheme();
   const spreadsheetId = useSheetStore((s) => s.spreadsheetId);
@@ -159,6 +161,14 @@ function App() {
     document.documentElement.dataset.reducedMotion = reducedMotion ? "true" : "false";
   }, [reducedMotion]);
 
+  useEffect(() => {
+    if (secretTheme) {
+      document.documentElement.dataset.secretTheme = secretTheme;
+    } else {
+      delete document.documentElement.dataset.secretTheme;
+    }
+  }, [secretTheme]);
+
   const currentModeConfig = MODE_CONFIGS[gameMode];
   const currentModeLabel = currentModeConfig.label;
   const currentLobbyCode = currentModeConfig.lobbyCode;
@@ -174,6 +184,48 @@ function App() {
       toast.error(`Lobby code: ${currentLobbyCode}`);
     }
   }, [currentLobbyCode, currentModeLabel]);
+
+  // Secret cheat-code listener: type "aurora" to toggle the TEAM AURA theme
+  const cheatBufferRef = useRef("");
+  const cheatTimerRef = useRef<number | null>(null);
+  useEffect(() => {
+    const CHEAT_CODE = "aurora";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isEditableTarget(e.target) || hasOpenModal()) return;
+      if (e.key.length !== 1 || !/[a-z]/i.test(e.key)) return;
+
+      const next = (cheatBufferRef.current + e.key.toLowerCase()).slice(-CHEAT_CODE.length);
+      cheatBufferRef.current = next;
+
+      if (cheatTimerRef.current !== null) {
+        window.clearTimeout(cheatTimerRef.current);
+      }
+      cheatTimerRef.current = window.setTimeout(() => {
+        cheatBufferRef.current = "";
+      }, 2000);
+
+      if (next === CHEAT_CODE) {
+        cheatBufferRef.current = "";
+        const activating = secretTheme !== "aurora";
+        setSecretTheme(activating ? "aurora" : null);
+        if (activating) {
+          toast.success("Aurora theme unlocked", {
+            description: "Type 'aurora' again anytime to return to default.",
+          });
+        } else {
+          toast("Returned to default theme");
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (cheatTimerRef.current !== null) {
+        window.clearTimeout(cheatTimerRef.current);
+      }
+    };
+  }, [secretTheme, setSecretTheme]);
 
   // Global keyboard shortcuts (1/2/3 tabs, C copy code, Ctrl+Shift+L theme, ? help)
   useEffect(() => {
@@ -358,19 +410,50 @@ function App() {
               className="app-brand-badge inline-flex items-center justify-center size-9 sm:size-10 rounded-well shrink-0 transform hover:rotate-6 transition-transform"
               aria-hidden="true"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-                className="pointer-events-none"
-              >
-                <path
-                  d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                  fill="var(--color-brand-heart)"
-                />
-              </svg>
+              {secretTheme === "aurora" ? (
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none"
+                >
+                  <defs>
+                    <linearGradient id="auroraRibbonGrad" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#a7f3d0" stopOpacity="0.2" />
+                      <stop offset="45%" stopColor="#5dffac" />
+                      <stop offset="100%" stopColor="#10b981" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="13.5" cy="4.2" r="0.8" fill="#d1fae5" opacity="0.9" />
+                  <circle cx="7.2" cy="8.5" r="0.6" fill="#a7f3d0" opacity="0.7" />
+                  <circle cx="17.8" cy="11.2" r="0.65" fill="#6ee7b7" opacity="0.75" />
+                  <path
+                    d="M12.2 4.5C12.2 8.2 15.8 9.2 15.8 12.6C15.8 15.4 10.6 15.2 10.6 18.2C10.6 19.6 11.7 20.4 13.1 20.8C9.8 20.6 8 18.9 8 16.5C8 13.4 12.6 13.2 12.6 10.2C12.6 8 10.8 6.8 12.2 4.5Z"
+                    fill="url(#auroraRibbonGrad)"
+                  />
+                  <path
+                    d="M9.6 10.5C9.6 12.8 13.8 13.2 13.8 15.8C13.8 17.5 11.6 18.4 10.1 19.2C11.9 18.7 15.4 17.4 15.4 14.8C15.4 12 11.1 11.7 11.1 9.2L9.6 10.5Z"
+                    fill="#d1fae5"
+                    opacity="0.55"
+                  />
+                </svg>
+              ) : (
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none"
+                >
+                  <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                    fill="var(--color-brand-heart)"
+                  />
+                </svg>
+              )}
             </span>
             <h1
               data-tauri-drag-region
@@ -482,7 +565,10 @@ function App() {
               value={[colorMode]}
               onValueChange={(vals) => {
                 const next = vals[0];
-                if (next === "light" || next === "dark") setColorMode(next);
+                if (next === "light" || next === "dark") {
+                  if (secretTheme) setSecretTheme(null);
+                  setColorMode(next);
+                }
               }}
               aria-label="Color theme"
               size="sm"

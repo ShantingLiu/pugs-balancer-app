@@ -42,6 +42,7 @@ export function HeaderMenu({
   const setLayoutMode = useSessionStore((s) => s.setLayoutMode);
   const colorMode = useSessionStore((s) => s.colorMode);
   const setColorMode = useSessionStore((s) => s.setColorMode);
+  const setSecretTheme = useSessionStore((s) => s.setSecretTheme);
   const fontScale = useSessionStore((s) => s.fontScale);
   const setFontScale = useSessionStore((s) => s.setFontScale);
   const reducedMotion = useSessionStore((s) => s.reducedMotion);
@@ -283,7 +284,10 @@ export function HeaderMenu({
                 value={[colorMode]}
                 onValueChange={(vals) => {
                   const next = vals[0];
-                  if (next === "light" || next === "dark") setColorMode(next);
+                  if (next === "light" || next === "dark") {
+                    setSecretTheme(null);
+                    setColorMode(next);
+                  }
                 }}
                 aria-labelledby={themeLabelId}
                 size="sm"

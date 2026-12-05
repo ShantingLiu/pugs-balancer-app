@@ -15,6 +15,7 @@ const FRAGMENT_SHADER = `
   uniform vec2 u_resolution;
   uniform float u_time;
   uniform float u_dark;
+  uniform float u_aurora;
 
   // Hash & 2D value noise
   float hash(vec2 p) {
@@ -103,8 +104,28 @@ const FRAGMENT_SHADER = `
 
     vec3 col = mix(lightCol, darkCol, u_dark);
 
+    // Secret TEAM AURA / Aurora boreal curtain palette
+    if (u_aurora > 0.001) {
+      vec3 aBase   = vec3(0.024, 0.067, 0.072); // #061112 deep obsidian pine
+      vec3 aTeal   = vec3(0.055, 0.188, 0.196); // #0e3032 boreal slate teal
+      vec3 aGreen  = vec3(0.065, 0.430, 0.340); // #116e57 aurora emerald
+      vec3 aMint   = vec3(0.365, 0.960, 0.675); // #5df5ac luminous mint crest
+
+      // Shimmering vertical-diagonal aurora curtains
+      float curtainWave = sin(p.x * 3.1 + q.x * 2.6 + t * 1.4) * 0.5 + 0.5;
+      float curtain = smoothstep(0.15, 0.92, curtainWave * fold + ribbonA * 0.35);
+      float topGlow = smoothstep(0.05, 0.95, uv.y * 0.85 + 0.15);
+
+      vec3 auroraCol = mix(aBase, aTeal, fold * 0.9);
+      auroraCol = mix(auroraCol, aGreen, curtain * topGlow * 0.72);
+      auroraCol += aMint * pow(clamp(curtain * topGlow, 0.0, 1.0), 3.4) * 0.42;
+      auroraCol *= mix(0.84, 1.08, vig);
+
+      col = mix(col, auroraCol, u_aurora);
+    }
+
     // Subtle film-grain dithering (eliminates 8-bit gradient banding)
-    float grain = (hash(gl_FragCoord.xy + fract(u_time * 0.25)) - 0.5) * mix(0.016, 0.028, u_dark);
+    float grain = (hash(gl_FragCoord.xy + fract(u_time * 0.25)) - 0.5) * mix(0.016, 0.028, max(u_dark, u_aurora));
     col = clamp(col + grain, 0.0, 1.0);
 
     gl_FragColor = vec4(col, 1.0);
@@ -135,11 +156,17 @@ export function AtmosphericBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const colorMode = useSessionStore((state) => state.colorMode);
   const reducedMotionSetting = useSessionStore((state) => state.reducedMotion);
+  const secretTheme = useSessionStore((state) => state.secretTheme);
   const darkTargetRef = useRef(colorMode === "dark" ? 1 : 0);
+  const auroraTargetRef = useRef(secretTheme === "aurora" ? 1 : 0);
 
   useEffect(() => {
     darkTargetRef.current = colorMode === "dark" ? 1 : 0;
   }, [colorMode]);
+
+  useEffect(() => {
+    auroraTargetRef.current = secretTheme === "aurora" ? 1 : 0;
+  }, [secretTheme]);
 
   useEffect(() => {
     if (reducedMotionSetting) return;
@@ -191,6 +218,7 @@ export function AtmosphericBackground() {
     const resLoc = gl.getUniformLocation(program, "u_resolution");
     const timeLoc = gl.getUniformLocation(program, "u_time");
     const darkLoc = gl.getUniformLocation(program, "u_dark");
+    const auroraLoc = gl.getUniformLocation(program, "u_aurora");
 
     const resize = () => {
       // Cap DPR at 1.25 for silky look without wasting fragment work on 4K displays
@@ -213,20 +241,27 @@ export function AtmosphericBackground() {
 
     let rafId = 0;
     let currentDark = darkTargetRef.current;
+    let currentAurora = auroraTargetRef.current;
     const start = performance.now();
 
     const renderFrame = (now: number) => {
       if (!gl) return;
       const target = darkTargetRef.current;
-      // Smoothly cross-fade between Light & Dark shader palettes
+      const auroraTarget = auroraTargetRef.current;
+      // Smoothly cross-fade between Light, Dark, and Aurora shader palettes
       currentDark += (target - currentDark) * 0.08;
       if (Math.abs(target - currentDark) < 0.002) {
         currentDark = target;
+      }
+      currentAurora += (auroraTarget - currentAurora) * 0.08;
+      if (Math.abs(auroraTarget - currentAurora) < 0.002) {
+        currentAurora = auroraTarget;
       }
 
       gl.uniform2f(resLoc, canvas.width, canvas.height);
       gl.uniform1f(timeLoc, (now - start) * 0.001);
       gl.uniform1f(darkLoc, currentDark);
+      gl.uniform1f(auroraLoc, currentAurora);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
 
       if (!reducedMotion && !document.hidden) {

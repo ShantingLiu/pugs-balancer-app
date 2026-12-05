@@ -34,6 +34,15 @@ body {
   background-attachment: fixed;
 }
 
+[data-secret-theme="aurora"] .app-shell {
+  background-color: #071213;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(93, 255, 172, 0.10) 0%, transparent 44%),
+    radial-gradient(circle at 82% 22%, rgba(13, 111, 106, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
 /* Sleek slim scrollbars: transparent track, subtle pill thumb on scroll or container hover */
 ::-webkit-scrollbar {
   width: 6px;
@@ -152,6 +161,13 @@ button:disabled {
   -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 
+[data-secret-theme="aurora"] .app-toolbar {
+  background: rgba(7, 18, 20, 0.72);
+  border-bottom: 1px solid rgba(110, 231, 183, 0.12);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
 .app-surface {
   background: rgba(255, 255, 255, 0.78);
   border: 1.5px solid var(--color-rule);
@@ -169,6 +185,14 @@ button:disabled {
   -webkit-backdrop-filter: blur(18px) saturate(135%);
 }
 
+[data-secret-theme="aurora"] .app-surface {
+  background: rgba(10, 24, 26, 0.70);
+  border: 1px solid rgba(110, 231, 183, 0.12);
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.06), var(--shadow-card);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
 .app-well {
   background: var(--color-paper-3);
   border: 1px solid var(--color-rule);
@@ -178,6 +202,11 @@ button:disabled {
 [data-mode="dark"] .app-well {
   background: rgba(20, 18, 32, 0.65);
   border: 1px solid rgba(30, 41, 59, 0.85);
+}
+
+[data-secret-theme="aurora"] .app-well {
+  background: rgba(7, 19, 21, 0.72);
+  border: 1px solid rgba(52, 211, 153, 0.16);
 }
 
 .app-modal {
@@ -587,6 +616,24 @@ input[type="range"].app-range::-moz-range-thumb {
   pointer-events: none;
 }
 
+[data-secret-theme="aurora"] .app-team-1 {
+  background: rgba(9, 24, 26, 0.78);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+[data-secret-theme="aurora"] .app-team-1::before {
+  background: rgba(16, 185, 129, 0.11);
+}
+
+[data-secret-theme="aurora"] .app-team-2 {
+  background: rgba(8, 22, 27, 0.78);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+}
+
+[data-secret-theme="aurora"] .app-team-2::before {
+  background: rgba(6, 182, 212, 0.11);
+}
+
 /* Stitch multi-pastel lobby & spectator chips */
 .app-chip--pink {
   background: var(--color-pink-soft);
@@ -658,6 +705,42 @@ input[type="range"].app-range::-moz-range-thumb {
   background: #1e1a30;
   border-color: rgba(51, 65, 85, 0.90);
   color: #cbd5e1;
+}
+
+[data-secret-theme="aurora"] .app-chip--pink {
+  background: #0b1e21;
+  border-color: rgba(52, 211, 153, 0.36);
+  color: #6ee7b7;
+}
+
+[data-secret-theme="aurora"] .app-chip--sky {
+  background: #0b1e21;
+  border-color: rgba(34, 211, 238, 0.32);
+  color: #67e8f9;
+}
+
+[data-secret-theme="aurora"] .app-chip--purple {
+  background: #0b1e21;
+  border-color: rgba(94, 234, 212, 0.28);
+  color: #99f6e4;
+}
+
+[data-secret-theme="aurora"] .app-chip--emerald {
+  background: #0b1e21;
+  border-color: rgba(93, 255, 172, 0.34);
+  color: #a7f3d0;
+}
+
+[data-secret-theme="aurora"] .app-chip--amber {
+  background: #0b1e21;
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #fde68a;
+}
+
+[data-secret-theme="aurora"] .app-chip--slate {
+  background: #0b1e21;
+  border-color: rgba(110, 231, 183, 0.18);
+  color: #c7e2dc;
 }
 
 .app-player-row {
@@ -1025,6 +1108,12 @@ input[type="range"].app-range::-moz-range-thumb {
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
+[data-secret-theme="aurora"] .app-segmented-track {
+  background: rgba(6, 16, 18, 0.82);
+  border-color: rgba(110, 231, 183, 0.14);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
 .app-matchup-arena {
   position: relative;
   overflow: hidden;
@@ -1037,6 +1126,12 @@ input[type="range"].app-range::-moz-range-thumb {
   background-image:
     radial-gradient(ellipse 55% 120% at 8% 50%, rgba(244, 114, 182, 0.15) 0%, transparent 70%),
     radial-gradient(ellipse 55% 120% at 92% 50%, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+}
+
+[data-secret-theme="aurora"] .app-matchup-arena {
+  background-image:
+    radial-gradient(ellipse 55% 120% at 8% 50%, rgba(16, 185, 129, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 120% at 92% 50%, rgba(6, 182, 212, 0.16) 0%, transparent 70%);
 }
 
 .app-matchup-arena::before {
