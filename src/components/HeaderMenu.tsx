@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
-import { Check, Menu, Moon, RefreshCw, Sun } from "lucide-react";
+import { Check, Keyboard, Menu, Moon, RefreshCw, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldTitle } from "@/components/ui/field";
+import { Kbd } from "@/components/ui/kbd";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -18,6 +19,7 @@ interface HeaderMenuProps {
   onOpenSheets: () => void;
   onSync: () => void;
   onUpdateFound?: (update: Update) => void;
+  onOpenShortcuts?: () => void;
 }
 
 const FONT_SCALE_OPTIONS: { id: "normal" | "large" | "x-large"; label: string }[] = [
@@ -27,7 +29,12 @@ const FONT_SCALE_OPTIONS: { id: "normal" | "large" | "x-large"; label: string }[
 ];
 
 /** Consolidates Sheets, Mode, Layout, Theme, and Text Size controls into one header menu. */
-export function HeaderMenu({ onOpenSheets, onSync, onUpdateFound }: HeaderMenuProps) {
+export function HeaderMenu({
+  onOpenSheets,
+  onSync,
+  onUpdateFound,
+  onOpenShortcuts,
+}: HeaderMenuProps) {
   const gameMode = useSessionStore((s) => s.gameMode);
   const setGameMode = useSessionStore((s) => s.setGameMode);
   const lastResult = useSessionStore((s) => s.lastResult);
@@ -35,8 +42,11 @@ export function HeaderMenu({ onOpenSheets, onSync, onUpdateFound }: HeaderMenuPr
   const setLayoutMode = useSessionStore((s) => s.setLayoutMode);
   const colorMode = useSessionStore((s) => s.colorMode);
   const setColorMode = useSessionStore((s) => s.setColorMode);
+  const setSecretTheme = useSessionStore((s) => s.setSecretTheme);
   const fontScale = useSessionStore((s) => s.fontScale);
   const setFontScale = useSessionStore((s) => s.setFontScale);
+  const reducedMotion = useSessionStore((s) => s.reducedMotion);
+  const setReducedMotion = useSessionStore((s) => s.setReducedMotion);
 
   const spreadsheetId = useSheetStore((s) => s.spreadsheetId);
   const sheetName = useSheetStore((s) => s.sheetName);
@@ -53,6 +63,7 @@ export function HeaderMenu({ onOpenSheets, onSync, onUpdateFound }: HeaderMenuPr
   } | null>(null);
   const themeLabelId = useId();
   const textSizeLabelId = useId();
+  const motionLabelId = useId();
 
   const closeMenu = () => {
     setIsOpen(false);
@@ -273,7 +284,10 @@ export function HeaderMenu({ onOpenSheets, onSync, onUpdateFound }: HeaderMenuPr
                 value={[colorMode]}
                 onValueChange={(vals) => {
                   const next = vals[0];
-                  if (next === "light" || next === "dark") setColorMode(next);
+                  if (next === "light" || next === "dark") {
+                    setSecretTheme(null);
+                    setColorMode(next);
+                  }
                 }}
                 aria-labelledby={themeLabelId}
                 size="sm"
@@ -311,6 +325,55 @@ export function HeaderMenu({ onOpenSheets, onSync, onUpdateFound }: HeaderMenuPr
                 ))}
               </ToggleGroup>
             </Field>
+          </FieldGroup>
+
+          <Separator />
+
+          {/* Accessibility */}
+          <FieldGroup className="gap-2">
+            <div className="text-xs font-semibold text-muted">Accessibility</div>
+            <Field orientation="horizontal" className="justify-between gap-2">
+              <FieldTitle id={motionLabelId} className="text-xs">
+                Moving Background
+              </FieldTitle>
+              <ToggleGroup
+                value={[reducedMotion ? "off" : "on"]}
+                onValueChange={(vals) => {
+                  const next = vals[0];
+                  if (next === "on") setReducedMotion(false);
+                  else if (next === "off") setReducedMotion(true);
+                }}
+                aria-labelledby={motionLabelId}
+                size="sm"
+              >
+                <ToggleGroupItem value="on" activeVariant="sky">
+                  On
+                </ToggleGroupItem>
+                <ToggleGroupItem value="off" activeVariant="primary">
+                  Off
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </Field>
+            <p className="text-[11px] text-muted leading-snug">
+              Turn off for a static background and reduced motion.
+            </p>
+            {onOpenShortcuts && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  closeMenu();
+                  onOpenShortcuts();
+                }}
+                className="w-full justify-between mt-1"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Keyboard className="size-3.5 text-sky-ink" aria-hidden="true" />
+                  <span>Keyboard Shortcuts</span>
+                </span>
+                <Kbd>?</Kbd>
+              </Button>
+            )}
           </FieldGroup>
 
           <Separator />
