@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import balanceDark from '../assets/screenshots/balance-dark.png';
+import balanceLight from '../assets/screenshots/balance-light.png';
+import { APP_VERSION, DOWNLOADS, REPO_URL } from '../data/releases';
+
+const osDownloadMap = JSON.stringify({
+  windows: {
+    primaryLabel: 'Download for Windows',
+    primaryHref: DOWNLOADS.windowsExe.href,
+    secondaryLabel: 'macOS and Linux',
+    secondaryHref: '#downloads',
+  },
+  macArm: {
+    primaryLabel: 'Download for macOS',
+    primaryHref: DOWNLOADS.macArm.href,
+    secondaryLabel: 'Intel Mac, Windows, Linux',
+    secondaryHref: '#downloads',
+  },
+  macIntel: {
+    primaryLabel: 'Download for macOS (Intel)',
+    primaryHref: DOWNLOADS.macIntel.href,
+    secondaryLabel: 'Apple Silicon, Windows, Linux',
+    secondaryHref: '#downloads',
+  },
+  linux: {
+    primaryLabel: 'Download for Linux (.AppImage)',
+    primaryHref: DOWNLOADS.linuxAppImage.href,
+    secondaryLabel: '.deb, .rpm, Windows, macOS',
+    secondaryHref: '#downloads',
+  },
+  mobile: {
+    primaryLabel: 'View desktop downloads',
+    primaryHref: '#downloads',
+    secondaryLabel: 'Source on GitHub',
+    secondaryHref: REPO_URL,
+  },
+});
+---
+
+<section id="top" class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <h1 class="hero-title">Fair Overwatch 2 PUGs in seconds.</h1>
+      <p class="hero-lead">
+        Balance Stadium, 5v5, and 6v6 lobbies with drafts and Workshop timelines.
+      </p>
+
+      <div class="hero-actions" data-os-downloads={osDownloadMap}>
+        <a class="btn-primary" data-hero-primary href={DOWNLOADS.windowsExe.href}>
+          {DOWNLOADS.windowsExe.shortLabel}
+        </a>
+        <a class="btn-secondary" data-hero-secondary href="#downloads">macOS and Linux</a>
+      </div>
+
+      <p class="hero-meta">
+        Version <span data-app-version>{APP_VERSION}</span> for Windows, macOS, and Linux. Free and MIT licensed.
+      </p>
+    </div>
+
+    <div class="hero-media">
+      <div class="screen-frame">
+        <Image
+          src={balanceDark}
+          alt="Swoo's PUGs Balancer balancing a 30-player Stadium 5v5 lobby into even Team 1 and Team 2 rosters in dark mode"
+          class="hero-shot only-dark"
+          widths={[960, 1440]}
+          sizes="(max-width: 980px) 100vw, 680px"
+          fetchpriority="high"
+          loading="eager"
+        />
+        <Image
+          src={balanceLight}
+          alt="Swoo's PUGs Balancer balancing a 30-player Stadium 5v5 lobby into even Team 1 and Team 2 rosters in light mode"
+          class="hero-shot only-light"
+          widths={[960, 1440]}
+          sizes="(max-width: 980px) 100vw, 680px"
+          fetchpriority="low"
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </div>
+</section>

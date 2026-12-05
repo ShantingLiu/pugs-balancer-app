@@ -1,0 +1,281 @@
+---
+import '../styles/global.css';
+import { APP_VERSION } from '../data/releases';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Swoo’s PUGs Balancer: Overwatch 2 PUG Team Balancer',
+  description = 'Desktop app for balancing Overwatch 2 Stadium 5v5, Regular 5v5, and Regular 6v6 PUG lobbies, captain drafts, Google Sheets rosters, and Workshop post-match timelines.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <script is:inline>
+      try {
+        var saved = localStorage.getItem('pb-color-scheme');
+        var mode = saved === 'light' || saved === 'dark' ? saved : 'dark';
+        document.querySelector('meta[name="color-scheme"]').content = mode;
+        document.documentElement.dataset.mode = mode;
+      } catch (e) {
+        document.documentElement.dataset.mode = 'dark';
+      }
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href="https://pb.swoo.cc/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pb.swoo.cc/" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="generator" content={`Astro + Swoo's PUGs Balancer v${APP_VERSION}`} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@400;600;700;800&family=Quicksand:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <slot />
+
+    <script is:inline>
+      (function () {
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        var toggle = document.getElementById('theme-toggle');
+
+        function applyMode(mode) {
+          var next = mode === 'light' ? 'light' : 'dark';
+          if (meta) meta.content = next;
+          document.documentElement.dataset.mode = next;
+        }
+
+        if (toggle) {
+          toggle.addEventListener('click', function () {
+            var current = document.documentElement.dataset.mode === 'light' ? 'light' : 'dark';
+            var next = current === 'light' ? 'dark' : 'light';
+            applyMode(next);
+            try {
+              localStorage.setItem('pb-color-scheme', next);
+            } catch (e) {}
+          });
+        }
+
+        window.addEventListener('storage', function (ev) {
+          if (ev.key === 'pb-color-scheme' && (ev.newValue === 'light' || ev.newValue === 'dark')) {
+            applyMode(ev.newValue);
+          }
+        });
+
+        // Accessible tabs with keyboard navigation and find-in-page beforematch sync
+        var tablist = document.querySelector('[role="tablist"]');
+        if (tablist) {
+          var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+          var panels = tabs.map(function (tab) {
+            return document.querySelector('[role="tabpanel"][aria-labelledby="' + tab.id + '"]');
+          });
+
+          function selectTab(index, moveFocus) {
+            tabs.forEach(function (tab, i) {
+              var active = i === index;
+              tab.setAttribute('aria-selected', active ? 'true' : 'false');
+              tab.setAttribute('tabindex', active ? '0' : '-1');
+              var panel = panels[i];
+              if (panel) {
+                if (active) {
+                  panel.removeAttribute('hidden');
+                  panel.setAttribute('tabindex', '0');
+                } else {
+                  panel.setAttribute('hidden', 'until-found');
+                  panel.removeAttribute('tabindex');
+                }
+              }
+            });
+            if (moveFocus) {
+              tabs[index].focus();
+            }
+          }
+
+          tabs.forEach(function (tab, index) {
+            tab.addEventListener('click', function () {
+              selectTab(index, false);
+            });
+            tab.addEventListener('keydown', function (ev) {
+              var next = index;
+              if (ev.key === 'ArrowRight') next = (index + 1) % tabs.length;
+              else if (ev.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+              else if (ev.key === 'Home') next = 0;
+              else if (ev.key === 'End') next = tabs.length - 1;
+              else return;
+              ev.preventDefault();
+              selectTab(next, true);
+            });
+          });
+
+          panels.forEach(function (panel, index) {
+            if (!panel) return;
+            panel.addEventListener('beforematch', function () {
+              selectTab(index, false);
+            });
+          });
+        }
+
+        // Auto-detect visitor OS for hero primary download button
+        var heroActions = document.querySelector('[data-os-downloads]');
+        var detectedPlatform = 'windows';
+        var osMap = {};
+        var primaryBtn = heroActions ? heroActions.querySelector('[data-hero-primary]') : null;
+        var secondaryBtn = heroActions ? heroActions.querySelector('[data-hero-secondary]') : null;
+
+        function applyPlatform(key) {
+          detectedPlatform = key;
+          var entry = osMap[key];
+          if (!entry || !primaryBtn || !secondaryBtn) return;
+          primaryBtn.textContent = entry.primaryLabel;
+          primaryBtn.setAttribute('href', entry.primaryHref);
+          secondaryBtn.textContent = entry.secondaryLabel;
+          secondaryBtn.setAttribute('href', entry.secondaryHref);
+          if (entry.secondaryHref && entry.secondaryHref.indexOf('http') === 0) {
+            secondaryBtn.setAttribute('target', '_blank');
+            secondaryBtn.setAttribute('rel', 'noreferrer');
+          } else {
+            secondaryBtn.removeAttribute('target');
+            secondaryBtn.removeAttribute('rel');
+          }
+        }
+
+        if (heroActions) {
+          try {
+            osMap = JSON.parse(heroActions.getAttribute('data-os-downloads') || '{}');
+            var ua = navigator.userAgent || '';
+            var uad = navigator.userAgentData;
+            var plat = (uad && uad.platform) || navigator.platform || '';
+            var isMobile = (uad && uad.mobile) || /Android|iPhone|iPad|iPod/i.test(ua);
+
+            if (isMobile) {
+              applyPlatform('mobile');
+            } else if (/Mac/i.test(plat) || /Mac OS X/i.test(ua)) {
+              applyPlatform('macArm');
+              if (uad && typeof uad.getHighEntropyValues === 'function') {
+                uad.getHighEntropyValues(['architecture']).then(function (vals) {
+                  if (vals && vals.architecture === 'x86') {
+                    applyPlatform('macIntel');
+                  }
+                }).catch(function () {});
+              }
+            } else if (/Linux|X11/i.test(plat) || (/Linux/i.test(ua) && !/Android/i.test(ua))) {
+              applyPlatform('linux');
+            } else {
+              applyPlatform('windows');
+            }
+          } catch (e) {}
+        }
+
+        // Auto-sync latest GitHub Release version & download links (cached 15 min)
+        function applyLatestRelease(rel) {
+          if (!rel || !rel.version) return;
+          document.querySelectorAll('[data-app-version]').forEach(function (el) {
+            el.textContent = rel.version;
+          });
+          if (rel.htmlUrl) {
+            document.querySelectorAll('[data-release-notes-link]').forEach(function (el) {
+              el.setAttribute('href', rel.htmlUrl);
+            });
+          }
+          if (rel.assets) {
+            Object.keys(rel.assets).forEach(function (key) {
+              var url = rel.assets[key];
+              if (!url) return;
+              document.querySelectorAll('[data-release-asset="' + key + '"]').forEach(function (el) {
+                el.setAttribute('href', url);
+              });
+            });
+            if (osMap.windows && rel.assets.windowsExe) osMap.windows.primaryHref = rel.assets.windowsExe;
+            if (osMap.macArm && rel.assets.macArm) osMap.macArm.primaryHref = rel.assets.macArm;
+            if (osMap.macIntel && rel.assets.macIntel) osMap.macIntel.primaryHref = rel.assets.macIntel;
+            if (osMap.linux && rel.assets.linuxAppImage) osMap.linux.primaryHref = rel.assets.linuxAppImage;
+            applyPlatform(detectedPlatform);
+          }
+        }
+
+        (function syncLatestRelease() {
+          var CACHE_KEY = 'pb-latest-release-v1';
+          var TTL_MS = 15 * 60 * 1000;
+          try {
+            var raw = sessionStorage.getItem(CACHE_KEY);
+            if (raw) {
+              var cached = JSON.parse(raw);
+              if (cached && cached.ts && Date.now() - cached.ts < TTL_MS) {
+                applyLatestRelease(cached.data);
+                return;
+              }
+            }
+          } catch (e) {}
+
+          fetch('https://api.github.com/repos/ShantingLiu/pugs-balancer-app/releases/latest', {
+            headers: { Accept: 'application/vnd.github+json' },
+          })
+            .then(function (r) {
+              return r.ok ? r.json() : null;
+            })
+            .then(function (json) {
+              if (!json || !json.tag_name) return;
+              var assets = {};
+              (json.assets || []).forEach(function (a) {
+                var n = a.name || '';
+                var u = a.browser_download_url || '';
+                if (!u || /\.sig$/i.test(n)) return;
+                if (/-setup\.exe$/i.test(n)) assets.windowsExe = u;
+                else if (/\.msi$/i.test(n)) assets.windowsMsi = u;
+                else if (/aarch64\.dmg$/i.test(n)) assets.macArm = u;
+                else if (/x64\.dmg$/i.test(n)) assets.macIntel = u;
+                else if (/\.deb$/i.test(n)) assets.linuxDeb = u;
+                else if (/\.rpm$/i.test(n)) assets.linuxRpm = u;
+                else if (/\.AppImage$/i.test(n)) assets.linuxAppImage = u;
+              });
+              var data = {
+                version: String(json.tag_name).replace(/^v/i, ''),
+                htmlUrl: json.html_url || '',
+                assets: assets,
+              };
+              applyLatestRelease(data);
+              try {
+                sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+              } catch (e) {}
+            })
+            .catch(function () {});
+        })();
+
+        // Click-to-copy Workshop codes
+        var liveRegion = document.getElementById('copy-status');
+        document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var code = btn.getAttribute('data-copy-code');
+            if (!code || !navigator.clipboard) return;
+            navigator.clipboard.writeText(code).then(function () {
+              btn.setAttribute('data-copied', 'true');
+              if (liveRegion) liveRegion.textContent = 'Copied Workshop code ' + code;
+              setTimeout(function () {
+                btn.removeAttribute('data-copied');
+              }, 1600);
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

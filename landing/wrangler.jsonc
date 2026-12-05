@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "pugs-balancer-landing",
+  "account_id": "9781a73ef7f7b4c95d291c3f11f6c57d",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "pb.swoo.cc",
+      "custom_domain": true
+    }
+  ]
+}
