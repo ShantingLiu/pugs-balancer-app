@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import balanceDark from '../assets/screenshots/balance-dark.png';
+import draftDark from '../assets/screenshots/draft-dark.png';
+import timelineDark from '../assets/screenshots/timeline-dark.png';
+---
+
+<section id="tour" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Three workspaces for the whole night</h2>
+      <p class="section-lead">Switch between post-match breakdowns, captain drafts, and auto-balancing in one window.</p>
+    </div>
+
+    <div class="tablist" role="tablist" aria-label="Application workspaces">
+      <button type="button" role="tab" id="tab-timeline" class="tab-btn" aria-selected="true" tabindex="0">
+        Post-Match Timeline
+      </button>
+      <button type="button" role="tab" id="tab-draft" class="tab-btn" aria-selected="false" tabindex="-1">
+        Captain Draft
+      </button>
+      <button type="button" role="tab" id="tab-balance" class="tab-btn" aria-selected="false" tabindex="-1">
+        Balance
+      </button>
+    </div>
+
+    <div class="tab-panels">
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0">
+        <div class="tab-panel-inner">
+          <div class="screen-frame">
+            <Image
+              src={timelineDark}
+              alt="Post-Match Timeline workspace displaying Colosseo match fights, superlatives, and lobby overview"
+              widths={[960, 1440]}
+              sizes="(max-width: 980px) 100vw, 760px"
+              loading="lazy"
+            />
+          </div>
+          <div class="panel-caption">
+            <h3>Workshop logs turned visual</h3>
+            <p>Watches your Overwatch Workshop folder and decodes fights, ultimates, and match awards automatically.</p>
+            <ul class="panel-points">
+              <li>First Blood, Fastest Fight, Match Nemesis, and Dynamic Duo</li>
+              <li>Single-game awards including Match MVP and Cleanup Crew</li>
+              <li>Auto-records match winners for Regular 5v5 and 6v6</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-draft" hidden="until-found">
+        <div class="tab-panel-inner">
+          <div class="screen-frame">
+            <Image
+              src={draftDark}
+              alt="Captain Draft workspace with unassigned player pool and team assignment controls"
+              widths={[960, 1440]}
+              sizes="(max-width: 980px) 100vw, 760px"
+              fetchpriority="low"
+              loading="lazy"
+            />
+          </div>
+          <div class="panel-caption">
+            <h3>Manual picks, hybrid finish</h3>
+            <p>Assign players by click or drag-and-drop, cycle willing roles on the spot, then auto-fill remaining slots.</p>
+            <ul class="panel-points">
+              <li>Composition overflow checks as captains pick</li>
+              <li>Dims players who cannot fill open roles</li>
+              <li>One-click Fill Remaining auto-balance</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" aria-labelledby="tab-balance" hidden="until-found">
+        <div class="tab-panel-inner">
+          <div class="screen-frame">
+            <Image
+              src={balanceDark}
+              alt="Balance workspace showing Team 1 and Team 2 role matchups, parity meter, and 30-player lobby"
+              widths={[960, 1440]}
+              sizes="(max-width: 980px) 100vw, 760px"
+              fetchpriority="low"
+              loading="lazy"
+            />
+          </div>
+          <div class="panel-caption">
+            <h3>Auto-balance any lobby size</h3>
+            <p>Lock players onto teams, mark AFK or must-play sit-outs, and reshuffle with one click.</p>
+            <ul class="panel-points">
+              <li>Role locks and soft together or apart constraints</li>
+              <li>Loss streak compensation after each recorded result</li>
+              <li>Live parity meter and one-trick conflict warnings</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

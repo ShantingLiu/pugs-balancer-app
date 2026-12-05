@@ -32,11 +32,12 @@ import { SheetSetupModal } from "@components/SheetSetupModal";
 import { DraftView } from "@components/DraftView";
 import { MatchTimelinePanel } from "@components/MatchTimelinePanel";
 import { UpdateBanner } from "@components/UpdateBanner";
+import { BottomSnow } from "@components/BottomSnow";
 import { useSessionStore } from "@store/sessionStore";
-import { useMatchLogStore } from "@store/matchLogStore";
 import { useSheetStore } from "@store/sheetStore";
 import { useTheme } from "@hooks/useTheme";
 import { useWorkshopWatcher } from "@hooks/useWorkshopWatcher";
+import { useCursorSpotlight } from "@hooks/useCursorSpotlight";
 import { MODE_CONFIGS } from "@engine/modeConfig";
 import { APP_VERSION } from "@config/appInfo";
 import { performSync, applySyncResult } from "@services/sheetSync";
@@ -67,10 +68,22 @@ function App() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
+  const [prevGameMode, setPrevGameMode] = useState(gameMode);
   const [copiedCode, setCopiedCode] = useState(false);
-  const hasLoadedTimeline = useMatchLogStore((state) => state.parsed !== null);
+  const spotlightStageRef = useRef<HTMLDivElement>(null);
+
+  if (gameMode !== prevGameMode) {
+    setPrevGameMode(gameMode);
+    if (gameMode === "stadium_5v5" && showTimeline) {
+      setShowTimeline(false);
+    }
+  }
+
+  const supportsTimeline = gameMode !== "stadium_5v5";
+  const effectiveShowTimeline = supportsTimeline && showTimeline;
 
   useWorkshopWatcher();
+  useCursorSpotlight(spotlightStageRef);
 
   const handleUpdateFound = useCallback((found: Update) => {
     setPendingUpdate((prev) => {
@@ -250,7 +263,7 @@ function App() {
         e.preventDefault();
         setShowTimeline(false);
         setDraftMode(true);
-      } else if (e.key === "3") {
+      } else if (e.key === "3" && supportsTimeline) {
         e.preventDefault();
         setShowTimeline(true);
       } else if (e.key.toLowerCase() === "c" && currentLobbyCode) {
@@ -260,7 +273,7 @@ function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [colorMode, setColorMode, setDraftMode, currentLobbyCode, handleCopyLobbyCode]);
+  }, [colorMode, setColorMode, setDraftMode, supportsTimeline, currentLobbyCode, handleCopyLobbyCode]);
 
   const importerSection = (
     <Card variant="surface">
@@ -284,7 +297,7 @@ function App() {
     </Card>
   );
 
-  const activeWorkspaceTab = showTimeline
+  const activeWorkspaceTab = effectiveShowTimeline
     ? "timeline"
     : draftMode
     ? "draft"
@@ -295,7 +308,7 @@ function App() {
       <Tabs
         value={activeWorkspaceTab}
         onValueChange={(value) => {
-          if (value === "timeline") {
+          if (value === "timeline" && supportsTimeline) {
             setShowTimeline(true);
             return;
           }
@@ -323,19 +336,15 @@ function App() {
             >
               Draft
             </TabsTrigger>
-            <TabsTrigger
-              value="timeline"
-              activeVariant="primary"
-              className="rounded-[calc(var(--radius-well)-2px)] px-4 py-1.5 text-sm sm:flex-none"
-            >
-              <span>Timeline</span>
-              {hasLoadedTimeline && (
-                <span
-                  className="size-2 rounded-pill bg-ok shrink-0"
-                  aria-label="Match log loaded"
-                />
-              )}
-            </TabsTrigger>
+            {supportsTimeline && (
+              <TabsTrigger
+                value="timeline"
+                activeVariant="primary"
+                className="rounded-[calc(var(--radius-well)-2px)] px-4 py-1.5 text-sm sm:flex-none"
+              >
+                Timeline
+              </TabsTrigger>
+            )}
           </TabsList>
 
           {activeWorkspaceTab === "balance" && <BalanceButton compact />}
@@ -353,16 +362,18 @@ function App() {
           <TeamDisplay result={lastResult} />
         </TabsContent>
 
-        <TabsContent value="timeline" className="t-panel-enter">
-          <Card variant="surface">
-            <CardContent className="pt-5">
-              <MatchTimelinePanel />
-            </CardContent>
-          </Card>
-        </TabsContent>
+        {supportsTimeline && (
+          <TabsContent value="timeline" className="t-panel-enter">
+            <Card variant="surface">
+              <CardContent className="pt-5">
+                <MatchTimelinePanel />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
       </Tabs>
 
-      {!showTimeline && <SpectatorsList />}
+      {!effectiveShowTimeline && <SpectatorsList />}
     </>
   );
 
@@ -393,6 +404,12 @@ function App() {
   return (
     <div className="app-shell relative h-dvh overflow-hidden bg-paper text-ink flex flex-col">
       <AtmosphericBackground />
+      <div
+        ref={spotlightStageRef}
+        className="app-cursor-stage"
+        aria-hidden="true"
+      />
+      {!reducedMotion && <BottomSnow />}
       <header
         data-tauri-drag-region
         className="app-toolbar relative z-10 shrink-0 select-none flex items-center"

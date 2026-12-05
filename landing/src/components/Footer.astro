@@ -1,0 +1,23 @@
+---
+import { APP_VERSION, RELEASES_URL, REPO_URL } from '../data/releases';
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand" href="#top">
+      <img class="brand-icon" src="/favicon.svg" alt="" width="28" height="28" />
+      <span>Swoo’s PUGs Balancer</span>
+    </a>
+
+    <ul class="footer-links">
+      <li><a href={REPO_URL} target="_blank" rel="noreferrer">Source code</a></li>
+      <li><a href={RELEASES_URL} target="_blank" rel="noreferrer">All releases</a></li>
+      <li><a href={`${REPO_URL}/blob/main/docs/csv-format.md`} target="_blank" rel="noreferrer">CSV format</a></li>
+      <li><a href={`${REPO_URL}/blob/main/docs/troubleshooting.md`} target="_blank" rel="noreferrer">Troubleshooting</a></li>
+    </ul>
+
+    <p class="footer-meta">
+      Version <span data-app-version>{APP_VERSION}</span>, MIT License. Beta tested by Nerp and Critic. Not affiliated with Blizzard Entertainment.
+    </p>
+  </div>
+</footer>

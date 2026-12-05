@@ -20,6 +20,10 @@ export async function checkWorkshopLogsOnce(appLaunchedAt: number): Promise<{
   status: "loaded" | "no-file" | "in-progress" | "already-processed" | "error";
   filename?: string;
 }> {
+  if (useSessionStore.getState().gameMode === "stadium_5v5") {
+    return { status: "no-file" };
+  }
+
   const logStore = useMatchLogStore.getState();
   const customDir = logStore.customWorkshopDir || null;
 

@@ -1,0 +1,81 @@
+---
+import { APP_VERSION, DOWNLOADS, RELEASE_TAG_URL } from '../data/releases';
+---
+
+<section id="downloads" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Download v<span data-app-version>{APP_VERSION}</span></h2>
+      <p class="section-lead">Hosted on GitHub Releases with in-app updates.</p>
+    </div>
+
+    <div class="downloads-grid">
+      <div class="platform-col">
+        <h3>Windows</h3>
+        <ul class="download-list">
+          <li>
+            <a class="download-link" data-release-asset="windowsExe" href={DOWNLOADS.windowsExe.href}>
+              <strong>{DOWNLOADS.windowsExe.label}</strong>
+              <span>{DOWNLOADS.windowsExe.meta}</span>
+            </a>
+          </li>
+          <li>
+            <a class="download-link" data-release-asset="windowsMsi" href={DOWNLOADS.windowsMsi.href}>
+              <strong>{DOWNLOADS.windowsMsi.label}</strong>
+              <span>{DOWNLOADS.windowsMsi.meta}</span>
+            </a>
+          </li>
+        </ul>
+        <p class="platform-note">WebView2 installs automatically if missing.</p>
+      </div>
+
+      <div class="platform-col">
+        <h3>macOS</h3>
+        <ul class="download-list">
+          <li>
+            <a class="download-link" data-release-asset="macArm" href={DOWNLOADS.macArm.href}>
+              <strong>{DOWNLOADS.macArm.label}</strong>
+              <span>{DOWNLOADS.macArm.meta}</span>
+            </a>
+          </li>
+          <li>
+            <a class="download-link" data-release-asset="macIntel" href={DOWNLOADS.macIntel.href}>
+              <strong>{DOWNLOADS.macIntel.label}</strong>
+              <span>{DOWNLOADS.macIntel.meta}</span>
+            </a>
+          </li>
+        </ul>
+        <p class="platform-note">On first launch, right-click the app and choose Open.</p>
+      </div>
+
+      <div class="platform-col">
+        <h3>Linux</h3>
+        <ul class="download-list">
+          <li>
+            <a class="download-link" data-release-asset="linuxDeb" href={DOWNLOADS.linuxDeb.href}>
+              <strong>{DOWNLOADS.linuxDeb.label}</strong>
+              <span>{DOWNLOADS.linuxDeb.meta}</span>
+            </a>
+          </li>
+          <li>
+            <a class="download-link" data-release-asset="linuxRpm" href={DOWNLOADS.linuxRpm.href}>
+              <strong>{DOWNLOADS.linuxRpm.label}</strong>
+              <span>{DOWNLOADS.linuxRpm.meta}</span>
+            </a>
+          </li>
+          <li>
+            <a class="download-link" data-release-asset="linuxAppImage" href={DOWNLOADS.linuxAppImage.href}>
+              <strong>{DOWNLOADS.linuxAppImage.label}</strong>
+              <span>{DOWNLOADS.linuxAppImage.meta}</span>
+            </a>
+          </li>
+        </ul>
+        <p class="platform-note">
+          <a data-release-notes-link href={RELEASE_TAG_URL} target="_blank" rel="noreferrer">
+            View v<span data-app-version>{APP_VERSION}</span> release notes on GitHub
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
