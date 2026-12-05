@@ -1,0 +1,123 @@
+/* Design tokens ported from Swoo's PUGs Balancer (Cozy Midnight & Pastel Cotton Candy) */
+
+:root {
+  color-scheme: light dark;
+
+  /* Typography */
+  --font-display: "Quicksand", "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Nunito", "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Type scale */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(2rem, 3.3vw, 2.75rem);
+  --text-hero: clamp(2.5rem, 4.4vw, 3.5rem);
+
+  /* Layout & Spacing (4px scale) */
+  --container: 1200px;
+  --gutter: clamp(16px, 3vw, 36px);
+  --gap: 24px;
+  --section-gap: clamp(112px, 11vw, 164px);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Radii (consistent per nesting level) */
+  --radius-card: 22px;
+  --radius-inner: 14px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+
+  /* Cozy Midnight Dark Palette (Default) */
+  --color-paper: #12101e;
+  --color-surface: #1b172c;
+  --color-surface-2: #241f3a;
+  --color-ink: #f1f5f9;
+  --color-ink-2: #cbd5e1;
+  --color-muted: #94a3b8;
+  --color-rule: rgba(255, 255, 255, 0.1);
+  --color-rule-strong: rgba(255, 255, 255, 0.18);
+
+  /* Team 1 Berry Pink (Primary, AA >= 6:1 with tinted off-white ink) */
+  --color-accent: #be185d;
+  --color-accent-hover: #d42676;
+  --color-accent-ink: #fff7fb;
+  --color-accent-soft: rgba(236, 72, 153, 0.18);
+  --color-accent-edge: rgba(244, 114, 182, 0.48);
+  --color-pink-text: #f9a8d4;
+
+  /* Team 2 Powder Sky Blue (Secondary) */
+  --color-sky: #38bdf8;
+  --color-sky-soft: rgba(14, 165, 233, 0.16);
+  --color-sky-edge: rgba(56, 189, 248, 0.36);
+  --color-sky-text: #7dd3fc;
+
+  /* Focus & Semantic */
+  --color-focus: #f472b6;
+  --color-ok: #6ee7b7;
+  --color-ok-soft: rgba(16, 185, 129, 0.18);
+  --color-ok-edge: rgba(110, 231, 183, 0.36);
+
+  /* Surfaces & Shadows */
+  --shadow-frame: 0 24px 60px -16px rgba(6, 4, 14, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-btn: 0 10px 24px -8px rgba(190, 24, 93, 0.5);
+  --bg-glow-pink: radial-gradient(640px 420px at 14% 6%, rgba(236, 72, 153, 0.14), transparent 72%);
+  --bg-glow-sky: radial-gradient(620px 420px at 88% 12%, rgba(56, 189, 248, 0.12), transparent 72%);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+:root[data-mode="light"] {
+  color-scheme: light;
+
+  /* Pastel Sky & Cotton Candy Light Palette */
+  --color-paper: oklch(96.8% 0.016 225);
+  --color-surface: oklch(99.2% 0.006 350);
+  --color-surface-2: oklch(93.8% 0.028 225);
+  --color-ink: oklch(27% 0.055 236);
+  --color-ink-2: oklch(39% 0.06 232);
+  --color-muted: oklch(48% 0.045 232);
+  --color-rule: oklch(85% 0.03 230);
+  --color-rule-strong: oklch(72% 0.04 232);
+
+  /* Cotton Candy Berry Pink */
+  --color-accent: oklch(49% 0.19 354);
+  --color-accent-hover: oklch(44% 0.195 354);
+  --color-accent-ink: #fff7fb;
+  --color-accent-soft: oklch(94.5% 0.038 355);
+  --color-accent-edge: oklch(73% 0.125 355);
+  --color-pink-text: oklch(44% 0.17 354);
+
+  /* Pastel Sky Blue */
+  --color-sky: oklch(46% 0.13 232);
+  --color-sky-soft: oklch(93.6% 0.04 225);
+  --color-sky-edge: oklch(73% 0.095 225);
+  --color-sky-text: oklch(37% 0.1 232);
+
+  /* Focus & Semantic */
+  --color-focus: oklch(52% 0.15 232);
+  --color-ok: oklch(35% 0.11 155);
+  --color-ok-soft: oklch(93.5% 0.045 155);
+  --color-ok-edge: oklch(74% 0.095 155);
+
+  /* Surfaces & Shadows */
+  --shadow-frame: 0 22px 48px -18px oklch(45% 0.06 232 / 0.24), 0 0 0 1px oklch(82% 0.035 230);
+  --shadow-btn: 0 8px 20px -8px oklch(49% 0.19 354 / 0.42);
+  --bg-glow-pink: radial-gradient(640px 420px at 14% 6%, oklch(88% 0.08 355 / 0.42), transparent 72%);
+  --bg-glow-sky: radial-gradient(620px 420px at 88% 12%, oklch(88% 0.07 225 / 0.45), transparent 72%);
+}

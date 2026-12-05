@@ -1,0 +1,49 @@
+---
+import { GAME_MODES } from '../data/releases';
+---
+
+<section id="modes" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Stadium, 5v5, and 6v6</h2>
+      <p class="section-lead">Separate ranks, rosters, and checks per mode.</p>
+    </div>
+
+    <div class="modes-layout">
+      <div class="table-wrap">
+        <table class="modes-table">
+          <thead>
+            <tr>
+              <th scope="col">Mode</th>
+              <th scope="col">Ranks</th>
+              <th scope="col">Heroes</th>
+              <th scope="col">Comp</th>
+              <th scope="col">Checks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {GAME_MODES.map((row) => (
+              <tr>
+                <td class="mode-name">{row.mode}</td>
+                <td>{row.ranks}</td>
+                <td>{row.heroes}</td>
+                <td>{row.composition}</td>
+                <td>{row.checks}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="engine-card">
+        <h3>Simulated annealing</h3>
+        <p>20 restarts of 1,000 iterations balance 10 to 100+ players fast.</p>
+        <ul class="engine-list">
+          <li><strong>Role matchups</strong> balance per-role SR gaps.</li>
+          <li><strong>Four swaps</strong> mix team, 2-opt, bench, and roles.</li>
+          <li><strong>Soft scoring</strong> weighs constraints smoothly.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

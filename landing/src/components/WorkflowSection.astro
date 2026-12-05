@@ -1,0 +1,38 @@
+---
+import { WORKSHOP_CODES } from '../data/releases';
+---
+
+<section id="workflow" class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Built for co-pugmasters</h2>
+      <p class="section-lead">Share rosters cleanly and skip manual result entry.</p>
+    </div>
+
+    <div class="workflow-grid">
+      <article class="workflow-item">
+        <h3>Google Sheets sync</h3>
+        <p>Share one roster with manual sync, field conflict resolution, and CSV export.</p>
+      </article>
+
+      <article class="workflow-item">
+        <h3>Workshop log watcher</h3>
+        <p>Import a code below to auto-load logs from Documents\Overwatch\Workshop.</p>
+        <div class="code-row">
+          {WORKSHOP_CODES.map((item) => (
+            <button type="button" class="code-btn" data-copy-code={item.code}>
+              <span>{item.mode}</span>
+              <code>{item.code}</code>
+            </button>
+          ))}
+        </div>
+        <span id="copy-status" class="sr-only" aria-live="polite"></span>
+      </article>
+
+      <article class="workflow-item">
+        <h3>Native desktop app</h3>
+        <p>Tauri desktop app with OS keychain auth and built-in updates.</p>
+      </article>
+    </div>
+  </div>
+</section>
