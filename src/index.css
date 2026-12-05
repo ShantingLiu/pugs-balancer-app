@@ -1023,6 +1023,29 @@ input[type="range"].app-range::-moz-range-thumb {
   opacity: 1;
 }
 
+.app-snow-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(160px, 24vh, 230px);
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 38%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 38%,
+    transparent 100%
+  );
+}
+
 [data-slot="card"].app-surface,
 [data-slot="card"].app-team-1,
 [data-slot="card"].app-team-2 {
@@ -1088,7 +1111,8 @@ input[type="range"].app-range::-moz-range-thumb {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-cursor-stage {
+  .app-cursor-stage,
+  .app-snow-stage {
     display: none;
   }
 
@@ -1100,7 +1124,8 @@ input[type="range"].app-range::-moz-range-thumb {
 }
 
 @media (forced-colors: active) {
-  .app-cursor-stage {
+  .app-cursor-stage,
+  .app-snow-stage {
     display: none;
   }
 

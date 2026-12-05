@@ -821,7 +821,40 @@ button:disabled {
   }
 }
 
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.app-snow-stage {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(160px, 24vh, 230px);
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 38%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.86) 38%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .app-snow-stage {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {

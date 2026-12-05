@@ -51,6 +51,7 @@ const {
     />
   </head>
   <body>
+    <canvas id="bottom-snow" class="app-snow-stage" aria-hidden="true"></canvas>
     <slot />
 
     <script is:inline>
@@ -275,6 +276,142 @@ const {
             });
           });
         });
+
+        // Antigravity-style subtle falling snow particles masked along the bottom edge
+        (function initBottomSnow() {
+          var reducedMotion =
+            window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+          if (reducedMotion && reducedMotion.matches) return;
+
+          var canvas = document.getElementById('bottom-snow');
+          if (!canvas || typeof canvas.getContext !== 'function') return;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          var width = 0;
+          var height = 0;
+          var flakes = [];
+          var rafId = null;
+          var lastTime = performance.now();
+          var MIN_FLAKES = 28;
+          var MAX_FLAKES = 64;
+
+          function createFlake(randomY) {
+            var depth = Math.random();
+            var radius = 0.8 + depth * 1.45;
+            return {
+              x: Math.random() * width,
+              y: randomY ? Math.random() * height : -radius * 2,
+              radius: radius,
+              speedY: 11 + depth * 20,
+              driftAmplitude: 6 + depth * 14,
+              driftSpeed: 0.45 + Math.random() * 0.75,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.24 + depth * 0.62,
+              tint: Math.random() < 0.18 ? 'sky' : 'white',
+            };
+          }
+
+          function syncDimensions() {
+            var rect = canvas.getBoundingClientRect();
+            width = Math.max(1, Math.round(rect.width || window.innerWidth));
+            height = Math.max(1, Math.round(rect.height || 210));
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            var target = Math.min(MAX_FLAKES, Math.max(MIN_FLAKES, Math.round(width / 24)));
+            if (flakes.length === 0) {
+              for (var i = 0; i < target; i++) flakes.push(createFlake(true));
+            } else {
+              while (flakes.length < target) flakes.push(createFlake(true));
+              if (flakes.length > target) flakes.length = target;
+            }
+          }
+
+          function drawFrame(now) {
+            rafId = null;
+            if (document.hidden) return;
+            var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+            lastTime = now;
+            var elapsedSec = now / 1000;
+            var isDark = document.documentElement.dataset.mode !== 'light';
+
+            ctx.clearRect(0, 0, width, height);
+
+            for (var i = 0; i < flakes.length; i++) {
+              var flake = flakes[i];
+              flake.y += flake.speedY * dt;
+              var swayX =
+                Math.sin(elapsedSec * flake.driftSpeed + flake.phase) * flake.driftAmplitude;
+              var drawX = flake.x + swayX;
+              if (drawX < -4) drawX += width + 8;
+              if (drawX > width + 4) drawX -= width + 8;
+
+              if (flake.y - flake.radius * 2 > height) {
+                flakes[i] = createFlake(false);
+                continue;
+              }
+
+              var verticalProgress = Math.min(1, Math.max(0, flake.y / height));
+              var alpha = flake.alpha * Math.pow(verticalProgress, 0.75);
+
+              if (isDark) {
+                if (flake.radius > 1.75) {
+                  ctx.beginPath();
+                  ctx.arc(drawX, flake.y, flake.radius * 2.1, 0, Math.PI * 2);
+                  ctx.fillStyle =
+                    flake.tint === 'sky'
+                      ? 'rgba(186, 230, 253, ' + (alpha * 0.18).toFixed(3) + ')'
+                      : 'rgba(255, 255, 255, ' + (alpha * 0.16).toFixed(3) + ')';
+                  ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.arc(drawX, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle =
+                  flake.tint === 'sky'
+                    ? 'rgba(186, 230, 253, ' + alpha.toFixed(3) + ')'
+                    : 'rgba(255, 255, 255, ' + alpha.toFixed(3) + ')';
+                ctx.fill();
+              } else {
+                ctx.beginPath();
+                ctx.arc(drawX, flake.y, flake.radius * 1.9, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(56, 189, 248, ' + (alpha * 0.26).toFixed(3) + ')';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(drawX, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle =
+                  'rgba(255, 255, 255, ' + Math.min(0.95, alpha + 0.15).toFixed(3) + ')';
+                ctx.fill();
+              }
+            }
+
+            rafId = window.requestAnimationFrame(drawFrame);
+          }
+
+          function startLoop() {
+            if (rafId === null && !document.hidden) {
+              lastTime = performance.now();
+              rafId = window.requestAnimationFrame(drawFrame);
+            }
+          }
+
+          syncDimensions();
+          startLoop();
+          window.addEventListener('resize', syncDimensions);
+          document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+              if (rafId !== null) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+              }
+            } else {
+              startLoop();
+            }
+          });
+        })();
       })();
     </script>
   </body>

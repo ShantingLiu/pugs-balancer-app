@@ -28,6 +28,7 @@ import { SheetSetupModal } from "@components/SheetSetupModal";
 import { DraftView } from "@components/DraftView";
 import { MatchTimelinePanel } from "@components/MatchTimelinePanel";
 import { UpdateBanner } from "@components/UpdateBanner";
+import { BottomSnow } from "@components/BottomSnow";
 import { useSessionStore } from "@store/sessionStore";
 import { useSheetStore } from "@store/sheetStore";
 import { useTheme } from "@hooks/useTheme";
@@ -294,6 +295,7 @@ function App() {
         className="app-cursor-stage"
         aria-hidden="true"
       />
+      <BottomSnow />
       <header
         data-tauri-drag-region
         className="app-toolbar relative z-[1] shrink-0 select-none flex items-center"
