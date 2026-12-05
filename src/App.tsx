@@ -59,8 +59,19 @@ function App() {
   const [showSheetSetup, setShowSheetSetup] = useState(false);
   const [pendingUpdate, setPendingUpdate] = useState<Update | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
+  const [prevGameMode, setPrevGameMode] = useState(gameMode);
   const [copiedCode, setCopiedCode] = useState(false);
   const spotlightStageRef = useRef<HTMLDivElement>(null);
+
+  if (gameMode !== prevGameMode) {
+    setPrevGameMode(gameMode);
+    if (gameMode === "stadium_5v5" && showTimeline) {
+      setShowTimeline(false);
+    }
+  }
+
+  const supportsTimeline = gameMode !== "stadium_5v5";
+  const effectiveShowTimeline = supportsTimeline && showTimeline;
 
   useWorkshopWatcher();
   useCursorSpotlight(spotlightStageRef);
@@ -188,7 +199,7 @@ function App() {
     </Card>
   );
 
-  const activeWorkspaceTab = showTimeline
+  const activeWorkspaceTab = effectiveShowTimeline
     ? "timeline"
     : draftMode
     ? "draft"
@@ -199,7 +210,7 @@ function App() {
       <Tabs
         value={activeWorkspaceTab}
         onValueChange={(value) => {
-          if (value === "timeline") {
+          if (value === "timeline" && supportsTimeline) {
             setShowTimeline(true);
             return;
           }
@@ -215,9 +226,11 @@ function App() {
           <TabsTrigger value="draft" activeVariant="sky" className="py-2.5">
             Draft
           </TabsTrigger>
-          <TabsTrigger value="timeline" activeVariant="primary" className="py-2.5">
-            Timeline
-          </TabsTrigger>
+          {supportsTimeline && (
+            <TabsTrigger value="timeline" activeVariant="primary" className="py-2.5">
+              Timeline
+            </TabsTrigger>
+          )}
         </TabsList>
 
         <TabsContent value="draft">
@@ -235,16 +248,18 @@ function App() {
           <TeamDisplay result={lastResult} />
         </TabsContent>
 
-        <TabsContent value="timeline">
-          <Card variant="surface">
-            <CardContent className="pt-5">
-              <MatchTimelinePanel />
-            </CardContent>
-          </Card>
-        </TabsContent>
+        {supportsTimeline && (
+          <TabsContent value="timeline">
+            <Card variant="surface">
+              <CardContent className="pt-5">
+                <MatchTimelinePanel />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
       </Tabs>
 
-      {!showTimeline && <SpectatorsList />}
+      {!effectiveShowTimeline && <SpectatorsList />}
     </>
   );
 

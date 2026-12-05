@@ -195,7 +195,7 @@ describe("workshopMatcher & automatic watcher", () => {
     expect(useSessionStore.getState().totalWins.regular_5v5.get("Charlie#3333")).toBe(1);
   });
 
-  it("never auto-records a win or clears teams when active gameMode is stadium_5v5", async () => {
+  it("skips Workshop log scanning and never auto-records wins when active gameMode is stadium_5v5", async () => {
     const t1 = [makePlayer("Alpha#1111"), makePlayer("Bravo#2222")];
     const t2 = [makePlayer("Charlie#3333"), makePlayer("Delta#4444")];
     const lastResult: TeamAssignment = {
@@ -232,9 +232,11 @@ describe("workshopMatcher & automatic watcher", () => {
     });
 
     const result = await checkWorkshopLogsOnce(now);
-    expect(result.status).toBe("loaded");
+    expect(result.status).toBe("no-file");
+    expect(mockScanLatestWorkshopLog).not.toHaveBeenCalled();
     expect(useSessionStore.getState().totalWins.stadium_5v5.size).toBe(0);
     expect(useSessionStore.getState().lastResult).not.toBeNull();
+    expect(useMatchLogStore.getState().parsed).toBeNull();
     expect(useMatchLogStore.getState().lastAutoDetection).toBeNull();
   });
 });

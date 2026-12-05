@@ -60,4 +60,40 @@ describe("App header lobby code", () => {
     );
     expect(screen.queryByRole("button", { name: /lobby code/i })).not.toBeInTheDocument();
   });
+
+  it("hides the Timeline tab in Stadium 5v5 and falls back from Timeline when switching to Stadium", () => {
+    useSessionStore.setState({ gameMode: "regular_5v5" });
+    const { rerender } = render(
+      <TooltipProvider>
+        <App />
+      </TooltipProvider>
+    );
+
+    const timelineTab = screen.getByRole("tab", { name: "Timeline" });
+    expect(timelineTab).toBeInTheDocument();
+    fireEvent.click(timelineTab);
+    expect(screen.getByText("Post-Match Timeline")).toBeInTheDocument();
+
+    // Switching to Stadium 5v5 removes Timeline and returns to Balance/Draft
+    useSessionStore.setState({ gameMode: "stadium_5v5" });
+    rerender(
+      <TooltipProvider>
+        <App />
+      </TooltipProvider>
+    );
+
+    expect(screen.queryByRole("tab", { name: "Timeline" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Post-Match Timeline")).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Balance" })).toHaveAttribute("aria-selected", "true");
+
+    // Switching back to Regular 6v6 restores the Timeline tab without re-opening it
+    useSessionStore.setState({ gameMode: "regular_6v6" });
+    rerender(
+      <TooltipProvider>
+        <App />
+      </TooltipProvider>
+    );
+    expect(screen.getByRole("tab", { name: "Timeline" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Balance" })).toHaveAttribute("aria-selected", "true");
+  });
 });
