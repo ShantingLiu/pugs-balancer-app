@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { toast } from "sonner";
 import { describe, it, expect, vi } from "vitest";
 import { Button } from "./button";
 import { Badge } from "./badge";
@@ -449,6 +450,21 @@ describe("ui kit primitives", () => {
     expect(screen.getByRole("alert")).toHaveClass("bg-warn-soft");
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getByText("Swoo")).toBeInTheDocument();
+  });
+
+  it("renders a working close button on Toaster notifications", async () => {
+    render(<Toaster />);
+    toast.error("Please sign in with Google to sync.");
+
+    const message = await screen.findByText("Please sign in with Google to sync.");
+    expect(message).toBeInTheDocument();
+
+    const closeBtn = await screen.findByRole("button", { name: /close toast/i });
+    fireEvent.click(closeBtn);
+
+    await waitFor(() => {
+      expect(screen.queryByText("Please sign in with Google to sync.")).not.toBeInTheDocument();
+    });
   });
 
   it("exposes standard data-slot attributes and data-icon button support", () => {

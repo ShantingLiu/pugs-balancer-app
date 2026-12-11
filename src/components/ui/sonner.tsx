@@ -1,30 +1,33 @@
 import * as React from "react";
 import {
+  AlertCircle,
   AlertTriangle,
   CheckCircle2,
   Info,
   Loader2,
-  OctagonX,
+  X,
 } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { useSessionStore } from "@store/sessionStore";
 
 /** Sonner toast container styled with Hallmark/Stitch tokens and synced to session colorMode. */
-function Toaster({ theme, ...props }: ToasterProps) {
+function Toaster({ theme, closeButton = true, ...props }: ToasterProps) {
   const colorMode = useSessionStore((state) => state.colorMode);
 
   return (
     <Sonner
       theme={theme ?? colorMode}
+      closeButton={closeButton}
       className="toaster group"
       icons={{
         success: <CheckCircle2 className="size-4" aria-hidden="true" />,
         info: <Info className="size-4" aria-hidden="true" />,
         warning: <AlertTriangle className="size-4" aria-hidden="true" />,
-        error: <OctagonX className="size-4" aria-hidden="true" />,
+        error: <AlertCircle className="size-4" aria-hidden="true" />,
         loading: (
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
         ),
+        close: <X className="size-3.5" aria-hidden="true" />,
       }}
       style={
         {
