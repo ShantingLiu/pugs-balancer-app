@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from "react";
-import { Download, FileSpreadsheet, FolderOpen, Gamepad2, Upload } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, FolderOpen, Gamepad2, Upload } from "lucide-react";
 import { parsePlayersCSV } from "@utils/csvParser";
 import { usePlayerStore } from "@store/playerStore";
 import { useSessionStore } from "@store/sessionStore";
@@ -112,6 +112,7 @@ type PendingImport = {
 
 export function CsvImporter() {
   const [isDragging, setIsDragging] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [successDetails, setSuccessDetails] = useState<string | null>(null);
@@ -354,43 +355,20 @@ Player2#5678,,Pro 1,Pro 2,,,,,,,"DPS,Support","Support,DPS","Ana,Kiriko,Ashe",,,
     }
   }, []);
 
-  return (
-    <div className="flex flex-col gap-3">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-heading">Player Data</h2>
-        {playerCount > 0 && (
-          <Badge variant="pink" className="px-3 py-1 font-bold">
-            <span className="app-measured">{playerCount}</span> players
-          </Badge>
-        )}
-      </div>
+  const showFullTools = playerCount === 0 || expanded;
 
-      {/* Drop zone for import */}
-      <Button
-        variant="ghost"
-        shape="well"
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
-        className={cn(
-          "group w-full h-auto border-2 border-dashed p-5 flex-col gap-1.5 text-center whitespace-normal app-card-interactive",
-          isDragging
-            ? "border-accent bg-card-row text-ink"
-            : "border-rule-2 hover:border-pink-edge bg-paper-3 text-ink"
-        )}
-      >
-        <span className="size-11 mb-1 rounded-well bg-paper-2 border border-rule inline-flex items-center justify-center text-pink-ink group-hover:scale-105 transition-transform">
-          <Upload aria-hidden="true" />
-        </span>
-        <span className="text-sm font-bold text-ink group-hover:text-pink-ink">
-          Drop or click for CSV
-        </span>
-        <span className="text-xs text-muted font-normal">
-          Supports Discord &amp; Faceit rating rosters
-        </span>
-      </Button>
+  return (
+    <div
+      data-open={showFullTools ? "true" : "false"}
+      className={cn(
+        "t-acc flex flex-col rounded-well transition-colors",
+        !showFullTools && isDragging && "ring-2 ring-accent bg-card-row/60"
+      )}
+      onDragOver={!showFullTools ? handleDragOver : undefined}
+      onDragLeave={!showFullTools ? handleDragLeave : undefined}
+      onDrop={!showFullTools ? handleDrop : undefined}
+    >
+      {/* Hidden file input always mounted for direct import & tests */}
       <input
         ref={fileInputRef}
         type="file"
@@ -399,54 +377,168 @@ Player2#5678,,Pro 1,Pro 2,,,,,,,"DPS,Support","Support,DPS","Ana,Kiriko,Ashe",,,
         className="hidden"
       />
 
-      {/* Action buttons */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <Button
-          variant="secondary"
-          size="sm"
-          shape="well"
-          onClick={handleExportCSV}
-          disabled={playerCount === 0}
-          className="py-2.5 font-bold"
-        >
-          <Download data-icon="inline-start" className="text-pink-ink" aria-hidden="true" />
-          <span>Export</span>
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          shape="well"
-          onClick={handleDownloadTemplate}
-          className="py-2.5 font-bold"
-        >
-          <FileSpreadsheet data-icon="inline-start" className="text-sky-ink" aria-hidden="true" />
-          <span>Template</span>
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          shape="well"
-          onClick={handleOpenExportFolder}
-          className="col-span-2 py-2.5 font-bold"
-        >
-          <FolderOpen data-icon="inline-start" className="text-sky-ink" aria-hidden="true" />
-          <span>Open Export Folder</span>
-        </Button>
-        <Button
-          variant="sky"
-          size="sm"
-          shape="well"
-          onClick={handleLoadSampleData}
-          className="col-span-2 py-2.5 font-extrabold"
-        >
-          <Gamepad2 data-icon="inline-start" aria-hidden="true" />
-          <span>Load Sample Data</span>
-        </Button>
+      {/* Header / Compact Roster Bar */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-sm font-bold text-heading whitespace-nowrap">Player Data</h2>
+          {playerCount > 0 && (
+            <Badge variant="pink" className="px-2 py-0.5 text-xs font-bold shrink-0">
+              <span className="app-measured">{playerCount}</span>
+            </Badge>
+          )}
+        </div>
+
+        {playerCount > 0 && (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    shape="well"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="h-7 px-2.5 font-bold"
+                  />
+                }
+              >
+                <Upload className="size-3.5 text-pink-ink" aria-hidden="true" />
+                <span>Import</span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">Import CSV (or drop file here)</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    shape="well"
+                    onClick={handleExportCSV}
+                    className="h-7 px-2.5 font-bold"
+                  />
+                }
+              >
+                <Download className="size-3.5 text-sky-ink" aria-hidden="true" />
+                <span>Export</span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">Export players to CSV</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    variant="quiet"
+                    size="icon-xs"
+                    shape="well"
+                    onClick={() => setExpanded((prev) => !prev)}
+                    aria-expanded={expanded}
+                    aria-label={expanded ? "Collapse CSV tools" : "Expand CSV tools"}
+                    className="size-7"
+                  />
+                }
+              >
+                <span className="t-acc-chevron" aria-hidden="true">
+                  <ChevronDown className="size-3.5" />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {expanded ? "Hide CSV tools" : "More CSV tools (dropzone, template, sample data)"}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        )}
+      </div>
+
+      {/* Drop zone & full action grid (smooth transitions.dev accordion) */}
+      <div className="t-acc-panel" aria-hidden={!showFullTools}>
+        <div className="t-acc-panel-inner">
+          <div className="flex flex-col gap-3 pt-3">
+            <Button
+              variant="ghost"
+              shape="well"
+              tabIndex={showFullTools ? 0 : -1}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className={cn(
+                "group w-full h-auto border-2 border-dashed p-5 flex-col gap-1.5 text-center whitespace-normal app-card-interactive",
+                isDragging
+                  ? "border-accent bg-card-row text-ink"
+                  : "border-rule-2 hover:border-pink-edge bg-paper-3 text-ink"
+              )}
+            >
+              <span className="size-11 mb-1 rounded-well bg-paper-2 border border-rule inline-flex items-center justify-center text-pink-ink group-hover:scale-105 transition-transform">
+                <Upload aria-hidden="true" />
+              </span>
+              <span className="text-sm font-bold text-ink group-hover:text-pink-ink">
+                Drop or click for CSV
+              </span>
+              <span className="text-xs text-muted font-normal">
+                Supports Discord &amp; Faceit rating rosters
+              </span>
+            </Button>
+
+            {/* Action buttons */}
+            <div className="grid grid-cols-2 gap-2.5">
+              {playerCount === 0 && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  shape="well"
+                  tabIndex={showFullTools ? 0 : -1}
+                  onClick={handleExportCSV}
+                  disabled={playerCount === 0}
+                  className="py-2.5 font-bold"
+                >
+                  <Download data-icon="inline-start" className="text-pink-ink" aria-hidden="true" />
+                  <span>Export</span>
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                size="sm"
+                shape="well"
+                tabIndex={showFullTools ? 0 : -1}
+                onClick={handleDownloadTemplate}
+                className={cn("py-2.5 font-bold", playerCount > 0 && "col-span-1")}
+              >
+                <FileSpreadsheet data-icon="inline-start" className="text-sky-ink" aria-hidden="true" />
+                <span>Template</span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                shape="well"
+                tabIndex={showFullTools ? 0 : -1}
+                onClick={handleOpenExportFolder}
+                className={cn("py-2.5 font-bold", playerCount === 0 ? "col-span-2" : "col-span-1")}
+              >
+                <FolderOpen data-icon="inline-start" className="text-sky-ink" aria-hidden="true" />
+                <span>{playerCount > 0 ? "Export Folder" : "Open Export Folder"}</span>
+              </Button>
+              <Button
+                variant="sky"
+                size="sm"
+                shape="well"
+                tabIndex={showFullTools ? 0 : -1}
+                onClick={handleLoadSampleData}
+                className="col-span-2 py-2.5 font-extrabold"
+              >
+                <Gamepad2 data-icon="inline-start" aria-hidden="true" />
+                <span>Load Sample Data</span>
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Error message */}
       {error && (
-        <Alert variant="bad" className="p-3">
+        <Alert key={error} variant="bad" className="t-error-shake mt-3 p-3">
           <AlertDescription className="text-bad whitespace-pre-wrap">
             {error}
           </AlertDescription>
@@ -455,7 +547,7 @@ Player2#5678,,Pro 1,Pro 2,,,,,,,"DPS,Support","Support,DPS","Ana,Kiriko,Ashe",,,
 
       {/* Success message */}
       {successMessage && (
-        <Alert variant="ok" className="p-3">
+        <Alert variant="ok" className="t-panel-enter mt-3 p-3">
           <AlertDescription className="w-full text-ok">
             <div className="flex w-full items-center justify-between gap-2">
               <span>{successMessage}</span>

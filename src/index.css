@@ -10,6 +10,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
+@import "./transitions.css";
 
 html,
 body,
@@ -30,6 +31,15 @@ body {
     radial-gradient(circle at 10% 15%, rgba(244, 114, 182, 0.07) 0%, transparent 40%),
     radial-gradient(circle at 90% 20%, rgba(56, 189, 248, 0.07) 0%, transparent 40%),
     radial-gradient(circle at 50% 85%, rgba(192, 132, 252, 0.06) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+[data-secret-theme="aurora"] .app-shell {
+  background-color: #071213;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(93, 255, 172, 0.10) 0%, transparent 44%),
+    radial-gradient(circle at 82% 22%, rgba(13, 111, 106, 0.16) 0%, transparent 46%),
+    radial-gradient(circle at 50% 90%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
   background-attachment: fixed;
 }
 
@@ -138,20 +148,49 @@ button:disabled {
 }
 
 .app-toolbar {
-  background: var(--color-paper-2);
-  border-bottom: 2px solid var(--color-toolbar-edge);
+  background: rgba(255, 255, 255, 0.72);
+  border-bottom: 1px solid var(--color-toolbar-edge);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+[data-mode="dark"] .app-toolbar {
+  background: rgba(16, 14, 28, 0.68);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+[data-secret-theme="aurora"] .app-toolbar {
+  background: rgba(7, 18, 20, 0.72);
+  border-bottom: 1px solid rgba(110, 231, 183, 0.12);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 
 .app-surface {
-  background: var(--color-paper-2);
+  background: rgba(255, 255, 255, 0.78);
   border: 1.5px solid var(--color-rule);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
 }
 
 [data-mode="dark"] .app-surface {
-  background: rgba(30, 26, 48, 0.94);
-  border: 1px solid var(--color-rule);
+  background: rgba(24, 21, 40, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--shadow-card);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+}
+
+[data-secret-theme="aurora"] .app-surface {
+  background: rgba(10, 24, 26, 0.70);
+  border: 1px solid rgba(110, 231, 183, 0.12);
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.06), var(--shadow-card);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
 }
 
 .app-well {
@@ -163,6 +202,11 @@ button:disabled {
 [data-mode="dark"] .app-well {
   background: rgba(20, 18, 32, 0.65);
   border: 1px solid rgba(30, 41, 59, 0.85);
+}
+
+[data-secret-theme="aurora"] .app-well {
+  background: rgba(7, 19, 21, 0.72);
+  border: 1px solid rgba(52, 211, 153, 0.16);
 }
 
 .app-modal {
@@ -572,6 +616,24 @@ input[type="range"].app-range::-moz-range-thumb {
   pointer-events: none;
 }
 
+[data-secret-theme="aurora"] .app-team-1 {
+  background: rgba(9, 24, 26, 0.78);
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+[data-secret-theme="aurora"] .app-team-1::before {
+  background: rgba(16, 185, 129, 0.11);
+}
+
+[data-secret-theme="aurora"] .app-team-2 {
+  background: rgba(8, 22, 27, 0.78);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+}
+
+[data-secret-theme="aurora"] .app-team-2::before {
+  background: rgba(6, 182, 212, 0.11);
+}
+
 /* Stitch multi-pastel lobby & spectator chips */
 .app-chip--pink {
   background: var(--color-pink-soft);
@@ -645,6 +707,42 @@ input[type="range"].app-range::-moz-range-thumb {
   color: #cbd5e1;
 }
 
+[data-secret-theme="aurora"] .app-chip--pink {
+  background: #0b1e21;
+  border-color: rgba(52, 211, 153, 0.36);
+  color: #6ee7b7;
+}
+
+[data-secret-theme="aurora"] .app-chip--sky {
+  background: #0b1e21;
+  border-color: rgba(34, 211, 238, 0.32);
+  color: #67e8f9;
+}
+
+[data-secret-theme="aurora"] .app-chip--purple {
+  background: #0b1e21;
+  border-color: rgba(94, 234, 212, 0.28);
+  color: #99f6e4;
+}
+
+[data-secret-theme="aurora"] .app-chip--emerald {
+  background: #0b1e21;
+  border-color: rgba(93, 255, 172, 0.34);
+  color: #a7f3d0;
+}
+
+[data-secret-theme="aurora"] .app-chip--amber {
+  background: #0b1e21;
+  border-color: rgba(251, 191, 36, 0.32);
+  color: #fde68a;
+}
+
+[data-secret-theme="aurora"] .app-chip--slate {
+  background: #0b1e21;
+  border-color: rgba(110, 231, 183, 0.18);
+  color: #c7e2dc;
+}
+
 .app-player-row {
   background: var(--color-card-row);
 }
@@ -668,8 +766,8 @@ input[type="range"].app-range::-moz-range-thumb {
 }
 
 .app-lobby-card--selected {
-  background: var(--color-cool-soft);
-  border-color: var(--color-team-2-edge);
+  background: var(--color-sky-soft);
+  border-color: var(--color-sky-edge);
   color: var(--color-ink);
 }
 
@@ -898,14 +996,14 @@ input[type="range"].app-range::-moz-range-thumb {
   color: var(--color-pink-ink);
 }
 
-/* Tabs & ToggleGroup active pill states matching .app-primary / .app-sky */
+/* Tabs & ToggleGroup active pill states matching .app-win-1 / .app-sky glass tokens */
 .app-tab-primary[data-active],
 .app-tab-primary[data-pressed],
 .app-tab-primary[data-selected] {
-  background: var(--color-primary-bg);
-  border: 1.5px solid var(--color-primary-edge);
-  color: var(--color-accent-ink);
-  box-shadow: var(--shadow-primary);
+  background: var(--color-win-1-bg);
+  border: 1.5px solid var(--color-win-1-edge);
+  color: var(--color-win-1-ink);
+  box-shadow: var(--shadow-win-1);
 }
 
 .app-tab-sky[data-active],
@@ -1009,6 +1107,67 @@ input[type="range"].app-range::-moz-range-thumb {
   color: var(--color-ink-2);
 }
 
+/* =============================================================================
+   designs.here-inspired Tactile & Atmospheric Surfaces
+   ============================================================================= */
+
+.app-segmented-track {
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+[data-mode="dark"] .app-segmented-track {
+  background: rgba(13, 11, 22, 0.78);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+[data-secret-theme="aurora"] .app-segmented-track {
+  background: rgba(6, 16, 18, 0.82);
+  border-color: rgba(110, 231, 183, 0.14);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.app-matchup-arena {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 55% 110% at 8% 50%, rgba(236, 72, 153, 0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 110% at 92% 50%, rgba(14, 165, 233, 0.09) 0%, transparent 70%);
+}
+
+[data-mode="dark"] .app-matchup-arena {
+  background-image:
+    radial-gradient(ellipse 55% 120% at 8% 50%, rgba(244, 114, 182, 0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 120% at 92% 50%, rgba(56, 189, 248, 0.15) 0%, transparent 70%);
+}
+
+[data-secret-theme="aurora"] .app-matchup-arena {
+  background-image:
+    radial-gradient(ellipse 55% 120% at 8% 50%, rgba(16, 185, 129, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 120% at 92% 50%, rgba(6, 182, 212, 0.16) 0%, transparent 70%);
+}
+
+.app-matchup-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-mode="dark"] .app-matchup-arena::before {
+  opacity: 0.06;
+}
+
+.app-balance-meter-track {
+  background: var(--color-paper-3);
+  border: 1px solid var(--color-rule);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
 /* Cursor-following ambient backdrop halo & per-card surface spotlight */
 .app-cursor-stage {
   position: fixed;
@@ -1030,6 +1189,15 @@ input[type="range"].app-range::-moz-range-thumb {
     392px circle at var(--world-x, 50%) var(--world-y, 35%),
     rgba(244, 114, 182, 0.12) 0%,
     rgba(56, 189, 248, 0.07) 36%,
+    transparent 70%
+  );
+}
+
+[data-secret-theme="aurora"] .app-cursor-stage {
+  background: radial-gradient(
+    392px circle at var(--world-x, 50%) var(--world-y, 35%),
+    rgba(52, 211, 153, 0.12) 0%,
+    rgba(34, 211, 238, 0.07) 36%,
     transparent 70%
   );
 }
@@ -1061,7 +1229,7 @@ input[type="range"].app-range::-moz-range-thumb {
   );
 }
 
-[data-slot="card"].app-surface,
+[data-slot="card"].app-surface:not(.app-matchup-arena),
 [data-slot="card"].app-team-1,
 [data-slot="card"].app-team-2 {
   background-image: radial-gradient(
@@ -1074,14 +1242,6 @@ input[type="range"].app-range::-moz-range-thumb {
     box-shadow var(--dur-short) var(--ease-out);
 }
 
-[data-slot="card"].app-surface {
-  background-color: var(--color-paper-2);
-}
-
-[data-mode="dark"] [data-slot="card"].app-surface {
-  background-color: rgba(30, 26, 48, 0.94);
-}
-
 [data-slot="card"].app-surface[data-spot-hover="true"] {
   --card-spot-color: rgba(236, 72, 153, 0.065);
   border-color: color-mix(in oklab, var(--color-pink-edge) 45%, var(--color-rule));
@@ -1092,13 +1252,9 @@ input[type="range"].app-range::-moz-range-thumb {
   border-color: color-mix(in oklab, var(--color-accent) 42%, var(--color-rule));
 }
 
-[data-slot="card"].app-team-1 {
-  background-color: var(--color-pink-soft);
-}
-
-[data-mode="dark"] [data-slot="card"].app-team-1,
-[data-mode="dark"] [data-slot="card"].app-team-2 {
-  background-color: rgba(30, 26, 48, 0.90);
+[data-secret-theme="aurora"] [data-slot="card"].app-surface[data-spot-hover="true"] {
+  --card-spot-color: rgba(52, 211, 153, 0.10);
+  border-color: color-mix(in oklab, var(--color-accent) 42%, var(--color-rule));
 }
 
 [data-slot="card"].app-team-1[data-spot-hover="true"] {
@@ -1111,8 +1267,9 @@ input[type="range"].app-range::-moz-range-thumb {
   border-color: rgba(244, 114, 182, 0.48);
 }
 
-[data-slot="card"].app-team-2 {
-  background-color: var(--color-sky-soft);
+[data-secret-theme="aurora"] [data-slot="card"].app-team-1[data-spot-hover="true"] {
+  --card-spot-color: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.48);
 }
 
 [data-slot="card"].app-team-2[data-spot-hover="true"] {
@@ -1125,13 +1282,23 @@ input[type="range"].app-range::-moz-range-thumb {
   border-color: rgba(56, 189, 248, 0.48);
 }
 
+[data-secret-theme="aurora"] [data-slot="card"].app-team-2[data-spot-hover="true"] {
+  --card-spot-color: rgba(34, 211, 238, 0.12);
+  border-color: rgba(34, 211, 238, 0.48);
+}
+
+[data-reduced-motion="true"] .app-cursor-stage,
+[data-reduced-motion="true"] .app-snow-stage {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .app-cursor-stage,
   .app-snow-stage {
     display: none;
   }
 
-  [data-slot="card"].app-surface,
+  [data-slot="card"].app-surface:not(.app-matchup-arena),
   [data-slot="card"].app-team-1,
   [data-slot="card"].app-team-2 {
     background-image: none;

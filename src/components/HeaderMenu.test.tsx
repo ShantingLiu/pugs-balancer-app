@@ -51,6 +51,12 @@ describe("HeaderMenu", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "A++" }));
     expect(useSessionStore.getState().fontScale).toBe("x-large");
+
+    expect(useSessionStore.getState().reducedMotion).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Off" }));
+    expect(useSessionStore.getState().reducedMotion).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "On" }));
+    expect(useSessionStore.getState().reducedMotion).toBe(false);
   });
 
   it("switches game mode immediately when no active teams exist", () => {

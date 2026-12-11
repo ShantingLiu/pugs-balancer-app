@@ -235,7 +235,7 @@
   --color-win-1-lip: rgba(157, 23, 77, 0.55);
   --color-footer-note: #64748b;
   --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 2px 0 rgba(255, 255, 255, 0.04);
-  --shadow-primary: 0 10px 20px -3px rgba(236, 72, 153, 0.28), 0 2px 0 var(--color-pink-lip);
+  --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-sky: 0 10px 15px -3px rgba(14, 165, 233, 0.12), 0 2px 0 var(--color-sky-lip);
   --shadow-win-1: 0 10px 15px -3px rgba(236, 72, 153, 0.12), 0 2px 0 var(--color-win-1-lip);
   --shadow-secondary: 0 4px 10px -2px rgba(0, 0, 0, 0.25);
@@ -257,12 +257,12 @@
   --color-accent-2: #fb7185;
   --color-accent-hover: #f472b6;
   --color-accent-hover-2: #fda4af;
-  --color-primary-bg: linear-gradient(90deg, #ec4899 0%, #fb7185 50%, #ec4899 100%);
-  --color-primary-hover-bg: linear-gradient(90deg, #f472b6 0%, #fda4af 100%);
+  --color-primary-bg: linear-gradient(180deg, #d83b84 0%, #bd286d 100%);
+  --color-primary-hover-bg: linear-gradient(180deg, #e14b90 0%, #c93277 100%);
   --color-accent-ink: #ffffff;
   --color-accent-hover-ink: #ffffff;
   --color-accent-soft: rgba(236, 72, 153, 0.18);
-  --color-primary-edge: rgba(249, 168, 212, 0.35);
+  --color-primary-edge: rgba(249, 168, 212, 0.28);
   --color-brand-badge: linear-gradient(45deg, #ec4899, #fb7185);
   --color-brand-edge: rgba(249, 168, 212, 0.35);
   --color-brand-heart: #ffffff;
@@ -368,7 +368,7 @@
     --color-win-1-lip: rgba(157, 23, 77, 0.55);
     --color-footer-note: #64748b;
     --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 2px 0 rgba(255, 255, 255, 0.04);
-    --shadow-primary: 0 10px 20px -3px rgba(236, 72, 153, 0.28), 0 2px 0 var(--color-pink-lip);
+    --shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.35);
     --shadow-sky: 0 10px 15px -3px rgba(14, 165, 233, 0.12), 0 2px 0 var(--color-sky-lip);
     --shadow-win-1: 0 10px 15px -3px rgba(236, 72, 153, 0.12), 0 2px 0 var(--color-win-1-lip);
     --shadow-secondary: 0 4px 10px -2px rgba(0, 0, 0, 0.25);
@@ -389,12 +389,12 @@
     --color-accent-2: #fb7185;
     --color-accent-hover: #f472b6;
     --color-accent-hover-2: #fda4af;
-    --color-primary-bg: linear-gradient(90deg, #ec4899 0%, #fb7185 50%, #ec4899 100%);
-    --color-primary-hover-bg: linear-gradient(90deg, #f472b6 0%, #fda4af 100%);
+    --color-primary-bg: linear-gradient(180deg, #d83b84 0%, #bd286d 100%);
+    --color-primary-hover-bg: linear-gradient(180deg, #e14b90 0%, #c93277 100%);
     --color-accent-ink: #ffffff;
     --color-accent-hover-ink: #ffffff;
     --color-accent-soft: rgba(236, 72, 153, 0.18);
-    --color-primary-edge: rgba(249, 168, 212, 0.35);
+    --color-primary-edge: rgba(249, 168, 212, 0.28);
     --color-brand-badge: linear-gradient(45deg, #ec4899, #fb7185);
     --color-brand-edge: rgba(249, 168, 212, 0.35);
     --color-brand-heart: #ffffff;
@@ -469,4 +469,130 @@
     --color-card-dps: #fda4af;
     --color-card-sup: #f9a8d4;
   }
+}
+
+/* =============================================================================
+   Secret Theme: TEAM AURA / AURORA (unlocked via cheat code)
+   Deep boreal pine-obsidian + luminous aurora emerald + glacier cyan.
+   ============================================================================= */
+:root[data-secret-theme="aurora"] {
+  color-scheme: dark;
+
+  --color-paper: #071213;
+  --color-paper-2: #0c1b1d;
+  --color-paper-3: #091517;
+  --color-card-row: rgba(14, 32, 34, 0.88);
+  --color-card-row-2: rgba(11, 28, 32, 0.88);
+  --color-lobby-hover: rgba(16, 185, 129, 0.12);
+  --color-pink-row-hover: rgba(16, 185, 129, 0.14);
+  --color-sky-row-hover: rgba(6, 182, 212, 0.14);
+
+  --color-ink: #ecfdf5;
+  --color-ink-2: #c7e2dc;
+  --color-muted: #7aa39d;
+  --color-rule: rgba(110, 231, 183, 0.12);
+  --color-rule-2: rgba(52, 211, 153, 0.28);
+  --color-focus: #5dffac;
+
+  --color-pink-lip: rgba(5, 150, 105, 0.65);
+  --color-sky-lip: rgba(14, 116, 144, 0.55);
+  --color-win-1-lip: rgba(6, 95, 70, 0.60);
+  --color-footer-note: #5a827d;
+
+  --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.35), 0 2px 0 rgba(110, 231, 183, 0.04);
+  --shadow-primary: inset 0 1px 0 rgba(198, 255, 227, 0.25), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sky: 0 10px 15px -3px rgba(6, 182, 212, 0.14), 0 2px 0 var(--color-sky-lip);
+  --shadow-win-1: 0 10px 15px -3px rgba(16, 185, 129, 0.16), 0 2px 0 var(--color-win-1-lip);
+  --shadow-secondary: 0 4px 10px -2px rgba(0, 0, 0, 0.3);
+  --shadow-brand: 0 8px 18px -4px rgba(93, 255, 172, 0.28);
+  --shadow-modal: 0 24px 38px -8px rgba(0, 0, 0, 0.62);
+  --shadow-select: 0 14px 28px -6px rgba(0, 0, 0, 0.5);
+
+  --color-backdrop: rgba(4, 11, 12, 0.78);
+  --color-toolbar-edge: rgba(110, 231, 183, 0.10);
+  --color-modal-edge: rgba(110, 231, 183, 0.20);
+  --color-secondary-bg: rgba(10, 24, 26, 0.85);
+  --color-secondary-edge: rgba(52, 211, 153, 0.22);
+  --color-secondary-ink: #c7e2dc;
+  --color-quiet-bg: #091618;
+  --color-row-team-1-edge: rgba(52, 211, 153, 0.24);
+  --color-row-team-2-edge: rgba(34, 211, 238, 0.24);
+
+  /* Primary Aurora Emerald & Team 1 Boreal Mint */
+  --color-accent: #10b981;
+  --color-accent-2: #5dffac;
+  --color-accent-hover: #34d399;
+  --color-accent-hover-2: #a7f3d0;
+  --color-primary-bg: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  --color-primary-hover-bg: linear-gradient(180deg, #34d399 0%, #0d9488 100%);
+  --color-accent-ink: #041b15;
+  --color-accent-hover-ink: #041b15;
+  --color-accent-soft: rgba(16, 185, 129, 0.18);
+  --color-primary-edge: rgba(110, 231, 183, 0.42);
+  --color-brand-badge: linear-gradient(160deg, #0a1f21 0%, #061315 100%);
+  --color-brand-edge: rgba(93, 255, 172, 0.40);
+  --color-brand-heart: #5dffac;
+
+  --color-pink-soft: rgba(16, 185, 129, 0.18);
+  --color-pink-edge: rgba(52, 211, 153, 0.36);
+  --color-team-1-edge: rgba(52, 211, 153, 0.32);
+  --color-team-1-pill: rgba(16, 185, 129, 0.20);
+  --color-pink-ink: #6ee7b7;
+  --color-wordmark: #ecfdf5;
+  --color-heading: #ecfdf5;
+
+  --color-win-1-bg: rgba(16, 185, 129, 0.20);
+  --color-win-1-hover: rgba(16, 185, 129, 0.30);
+  --color-win-1-edge: rgba(52, 211, 153, 0.42);
+  --color-win-1-hover-edge: rgba(93, 255, 172, 0.58);
+  --color-win-1-ink: #6ee7b7;
+  --color-win-1-hover-ink: #a7f3d0;
+
+  /* Team 2 Glacier Cyan */
+  --color-sky: rgba(6, 182, 212, 0.18);
+  --color-sky-hover: rgba(6, 182, 212, 0.28);
+  --color-sky-btn-ink: #67e8f9;
+  --color-sky-hover-ink: #a5f3fc;
+  --color-sky-soft: rgba(6, 182, 212, 0.15);
+  --color-sky-edge: rgba(34, 211, 238, 0.36);
+  --color-team-2-edge: rgba(34, 211, 238, 0.32);
+  --color-team-2-pill: rgba(6, 182, 212, 0.20);
+  --color-sky-ink: #67e8f9;
+  --color-cool-soft: rgba(9, 23, 25, 0.72);
+
+  --color-ok: #5dffac;
+  --color-ok-soft: rgba(16, 185, 129, 0.18);
+  --color-ok-edge: rgba(93, 255, 172, 0.38);
+
+  --color-bad: #fda4af;
+  --color-bad-soft: rgba(244, 63, 94, 0.18);
+  --color-bad-edge: rgba(251, 113, 133, 0.38);
+  --color-bad-fill: #f43f5e;
+  --color-bad-btn-ink: #ffffff;
+
+  --color-warn: #fcd34d;
+  --color-warn-soft: rgba(245, 158, 11, 0.18);
+  --color-warn-edge: rgba(245, 158, 11, 0.35);
+  --color-warn-fill: #fbbf24;
+  --color-warn-btn-ink: #071213;
+
+  --color-tank: #fcd34d;
+  --color-tank-soft: rgba(245, 158, 11, 0.18);
+  --color-tank-edge: rgba(251, 191, 36, 0.36);
+
+  --color-dps: #fda4af;
+  --color-dps-soft: rgba(244, 63, 94, 0.18);
+  --color-dps-edge: rgba(251, 113, 133, 0.36);
+
+  --color-sup: #6ee7b7;
+  --color-sup-soft: rgba(16, 185, 129, 0.18);
+  --color-sup-edge: rgba(52, 211, 153, 0.38);
+
+  --color-lock: #5eead4;
+  --color-lock-soft: rgba(20, 184, 166, 0.18);
+  --color-lock-edge: rgba(94, 234, 212, 0.38);
+
+  --color-card-tank: #67e8f9;
+  --color-card-dps: #fda4af;
+  --color-card-sup: #6ee7b7;
 }

@@ -757,29 +757,47 @@ export function MatchTimelinePanel() {
                   variant="secondary"
                   size="xs"
                   onClick={() => handleCopyPresetCode("Regular 5v5", code5v5)}
-                  className="font-mono"
+                  className="items-center leading-none"
                 >
-                  <span className="font-sans text-muted">5v5:</span>
-                  <span className="font-bold text-ink">{code5v5}</span>
-                  {copiedPreset === code5v5 ? (
-                    <Check className="size-3 text-ok" aria-hidden="true" />
-                  ) : (
-                    <Copy className="size-3 text-muted" aria-hidden="true" />
-                  )}
+                  <span className="inline-flex items-baseline gap-1 leading-none">
+                    <span className="font-sans text-muted">5v5:</span>
+                    <span className="font-mono font-bold text-ink">{code5v5}</span>
+                  </span>
+                  <span
+                    className="t-icon-swap size-3 shrink-0"
+                    data-state={copiedPreset === code5v5 ? "b" : "a"}
+                    aria-hidden="true"
+                  >
+                    <span className="t-icon" data-icon="a">
+                      <Copy className="size-3 text-muted" />
+                    </span>
+                    <span className="t-icon" data-icon="b">
+                      <Check className="size-3 text-ok" />
+                    </span>
+                  </span>
                 </Button>
                 <Button
                   variant="secondary"
                   size="xs"
                   onClick={() => handleCopyPresetCode("Regular 6v6", code6v6)}
-                  className="font-mono"
+                  className="items-center leading-none"
                 >
-                  <span className="font-sans text-muted">6v6:</span>
-                  <span className="font-bold text-ink">{code6v6}</span>
-                  {copiedPreset === code6v6 ? (
-                    <Check className="size-3 text-ok" aria-hidden="true" />
-                  ) : (
-                    <Copy className="size-3 text-muted" aria-hidden="true" />
-                  )}
+                  <span className="inline-flex items-baseline gap-1 leading-none">
+                    <span className="font-sans text-muted">6v6:</span>
+                    <span className="font-mono font-bold text-ink">{code6v6}</span>
+                  </span>
+                  <span
+                    className="t-icon-swap size-3 shrink-0"
+                    data-state={copiedPreset === code6v6 ? "b" : "a"}
+                    aria-hidden="true"
+                  >
+                    <span className="t-icon" data-icon="a">
+                      <Copy className="size-3 text-muted" />
+                    </span>
+                    <span className="t-icon" data-icon="b">
+                      <Check className="size-3 text-ok" />
+                    </span>
+                  </span>
                 </Button>
               </div>
               <p className="text-[11px] text-muted leading-relaxed">
