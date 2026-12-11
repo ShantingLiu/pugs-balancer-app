@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.5.1';
 export const REPO_URL = 'https://github.com/ShantingLiu/pugs-balancer-app';
 export const RELEASE_TAG_URL = `${REPO_URL}/releases/tag/v${APP_VERSION}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
@@ -54,14 +54,14 @@ export const GAME_MODES = [
   {
     mode: 'Regular 5v5',
     ranks: 'Bronze to Champion',
-    heroes: '52 heroes',
+    heroes: '55 heroes',
     composition: '1T / 2D / 2S',
     checks: 'Role parity, auto Workshop win sync',
   },
   {
     mode: 'Regular 6v6',
     ranks: 'Bronze to Champion',
-    heroes: '52 heroes',
+    heroes: '55 heroes',
     composition: '2T / 2D / 2S',
     checks: 'Role Lock on/off, auto Workshop win sync',
   },

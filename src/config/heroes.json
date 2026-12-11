@@ -25,6 +25,7 @@
     "Freja": { "role": "DPS", "stadiumEligible": true },
     "Genji": { "role": "DPS", "stadiumEligible": true },
     "Hanzo": { "role": "DPS", "stadiumEligible": false },
+    "Hudson": { "role": "DPS", "stadiumEligible": false },
     "Junkrat": { "role": "DPS", "stadiumEligible": true },
     "Mei": { "role": "DPS", "stadiumEligible": true },
     "Pharah": { "role": "DPS", "stadiumEligible": true },

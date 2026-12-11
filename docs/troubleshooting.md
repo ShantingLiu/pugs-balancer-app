@@ -161,7 +161,7 @@ The app uses different ranks based on game mode:
 
 In Stadium 5v5 mode, only 31 Stadium-eligible heroes are available.
 
-**Solution**: Switch to Regular 5v5 mode to access all 52 heroes.
+**Solution**: Switch to Regular 5v5 mode to access all 55 heroes.
 
 ### Mode switch resets my stats
 

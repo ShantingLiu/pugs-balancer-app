@@ -339,6 +339,7 @@ describe("AddPlayerModal", () => {
       expect(getHeroRole("Domina")).toBe("Tank");
       expect(getHeroRole("Anran")).toBe("DPS");
       expect(getHeroRole("Emre")).toBe("DPS");
+      expect(getHeroRole("Hudson")).toBe("DPS");
       expect(getHeroRole("Shion")).toBe("DPS");
       expect(getHeroRole("Sierra")).toBe("DPS");
       expect(getHeroRole("Doctrine")).toBe("Support");
@@ -352,14 +353,14 @@ describe("AddPlayerModal", () => {
         expect.arrayContaining(["D.Mon", "Domina", "Mauga"])
       );
       expect(getHeroesForRoleAndMode("DPS", "stadium_5v5")).toEqual(
-        expect.arrayContaining(["Anran", "Emre", "Shion", "Sierra"])
+        expect.arrayContaining(["Anran", "Emre", "Hudson", "Shion", "Sierra"])
       );
       expect(getHeroesForRoleAndMode("Support", "stadium_5v5")).toEqual(
         expect.arrayContaining(["Doctrine", "Mizuki", "Sombra"])
       );
 
       render(<AddPlayerModal isOpen={true} onClose={mockOnClose} />);
-      for (const hero of ["D.Mon", "Domina", "Anran", "Emre", "Shion", "Sierra", "Doctrine", "Mizuki", "Sombra"]) {
+      for (const hero of ["D.Mon", "Domina", "Anran", "Emre", "Hudson", "Shion", "Sierra", "Doctrine", "Mizuki", "Sombra"]) {
         expect(screen.getByRole("button", { name: hero })).toBeInTheDocument();
       }
     });
