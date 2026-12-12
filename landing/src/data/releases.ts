@@ -1,4 +1,4 @@
-export const APP_VERSION = '1.5.1';
+export const APP_VERSION = '1.5.2';
 export const REPO_URL = 'https://github.com/ShantingLiu/pugs-balancer-app';
 export const RELEASE_TAG_URL = `${REPO_URL}/releases/tag/v${APP_VERSION}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
