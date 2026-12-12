@@ -57,6 +57,14 @@ describe("HeaderMenu", () => {
     expect(useSessionStore.getState().reducedMotion).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "On" }));
     expect(useSessionStore.getState().reducedMotion).toBe(false);
+
+    expect(useSessionStore.getState().cursorSize).toBe("normal");
+    fireEvent.click(screen.getByRole("button", { name: "L" }));
+    expect(useSessionStore.getState().cursorSize).toBe("large");
+    fireEvent.click(screen.getByRole("button", { name: "XL" }));
+    expect(useSessionStore.getState().cursorSize).toBe("x-large");
+    fireEvent.click(screen.getByRole("button", { name: "Default" }));
+    expect(useSessionStore.getState().cursorSize).toBe("normal");
   });
 
   it("switches game mode immediately when no active teams exist", () => {

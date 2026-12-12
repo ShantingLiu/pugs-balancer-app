@@ -96,4 +96,27 @@ describe("App header lobby code", () => {
     expect(screen.getByRole("tab", { name: "Timeline" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Balance" })).toHaveAttribute("aria-selected", "true");
   });
+
+  it("toggles comically large cursor via the secret rzurzurzu cheat code", () => {
+    render(
+      <TooltipProvider>
+        <App />
+      </TooltipProvider>
+    );
+
+    const typeCode = (code: string) => {
+      for (const ch of code) {
+        fireEvent.keyDown(document.body, { key: ch });
+      }
+    };
+
+    expect(useSessionStore.getState().cursorSize).toBe("normal");
+    typeCode("rzurzurzu");
+    expect(useSessionStore.getState().cursorSize).toBe("comical");
+    expect(document.documentElement.dataset.cursorSize).toBe("comical");
+
+    typeCode("rzurzurzu");
+    expect(useSessionStore.getState().cursorSize).toBe("normal");
+    expect(document.documentElement.dataset.cursorSize).toBe("normal");
+  });
 });

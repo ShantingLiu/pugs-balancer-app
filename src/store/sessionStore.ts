@@ -13,6 +13,7 @@ import { getModeConfig } from "@engine/modeConfig";
 
 export type LayoutMode = "sidebar-left" | "teams-left" | "wide-teams" | "three-col";
 export type ColorMode = "light" | "dark";
+export type CursorSize = "normal" | "large" | "x-large" | "comical";
 export type SecretTheme = "aurora" | null;
 
 interface SessionState {
@@ -99,6 +100,9 @@ interface SessionState {
 
   /** Accessibility preference: disable moving background and reduce motion */
   reducedMotion: boolean;
+
+  /** Accessibility preference: scaled mouse pointer cursor */
+  cursorSize: CursorSize;
 
   /** Secret cheat-code theme override (null = default theme) */
   secretTheme: SecretTheme;
@@ -203,6 +207,7 @@ interface SessionActions {
   toggleColorMode: () => void;
   setColorMode: (mode: ColorMode) => void;
   setReducedMotion: (reduced: boolean) => void;
+  setCursorSize: (size: CursorSize) => void;
   setSecretTheme: (theme: SecretTheme) => void;
 
   // Update all references when a player is renamed
@@ -282,6 +287,12 @@ const sessionStorage = {
         parsed.state.layoutMode = parsed.state.layoutMode || "sidebar-left";
         parsed.state.colorMode = parsed.state.colorMode || "dark";
         parsed.state.reducedMotion = parsed.state.reducedMotion ?? false;
+        parsed.state.cursorSize =
+          parsed.state.cursorSize === "large" ||
+          parsed.state.cursorSize === "x-large" ||
+          parsed.state.cursorSize === "comical"
+            ? parsed.state.cursorSize
+            : "normal";
         parsed.state.secretTheme = parsed.state.secretTheme === "aurora" ? "aurora" : null;
       }
       return parsed;
@@ -379,6 +390,7 @@ const initialState: SessionState = {
   layoutMode: "sidebar-left" as const,
   colorMode: "dark" as const,
   reducedMotion: false,
+  cursorSize: "normal" as CursorSize,
   secretTheme: null as SecretTheme,
   draftMode: false,
 };
@@ -1581,6 +1593,10 @@ export const useSessionStore = create<SessionStore>()(
 
       setReducedMotion: (reducedMotion: boolean) => {
         set({ reducedMotion });
+      },
+
+      setCursorSize: (cursorSize: CursorSize) => {
+        set({ cursorSize });
       },
 
       setSecretTheme: (secretTheme: SecretTheme) => {
