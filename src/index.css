@@ -1339,3 +1339,16 @@ input[type="range"].app-range::-moz-range-thumb {
     box-shadow: none;
   }
 }
+
+/* =============================================================================
+   Accessibility: Scaled Custom Mouse Pointer Cursors (Large / X-Large / Comical)
+   Rendered via CustomCursor.tsx GPU-composited SVG portal to avoid Chromium's
+   32px viewport-edge fallback. Uses a 1x1 transparent SVG cursor with `none`
+   fallback so embedded webviews and Chromium hosts reliably hide the OS cursor.
+   ============================================================================= */
+:root[data-custom-cursor-active="true"],
+:root[data-custom-cursor-active="true"] *,
+:root[data-custom-cursor-active="true"] *::before,
+:root[data-custom-cursor-active="true"] *::after {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E") 0 0, none !important;
+}

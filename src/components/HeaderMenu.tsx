@@ -28,6 +28,12 @@ const FONT_SCALE_OPTIONS: { id: "normal" | "large" | "x-large"; label: string }[
   { id: "x-large", label: "A++" },
 ];
 
+const CURSOR_SIZE_OPTIONS: { id: "normal" | "large" | "x-large"; label: string; title: string }[] = [
+  { id: "normal", label: "Default", title: "Default system cursor" },
+  { id: "large", label: "L", title: "Large cursor" },
+  { id: "x-large", label: "XL", title: "Extra large cursor" },
+];
+
 /** Consolidates Sheets, Mode, Layout, Theme, and Text Size controls into one header menu. */
 export function HeaderMenu({
   onOpenSheets,
@@ -47,6 +53,8 @@ export function HeaderMenu({
   const setFontScale = useSessionStore((s) => s.setFontScale);
   const reducedMotion = useSessionStore((s) => s.reducedMotion);
   const setReducedMotion = useSessionStore((s) => s.setReducedMotion);
+  const cursorSize = useSessionStore((s) => s.cursorSize);
+  const setCursorSize = useSessionStore((s) => s.setCursorSize);
 
   const spreadsheetId = useSheetStore((s) => s.spreadsheetId);
   const sheetName = useSheetStore((s) => s.sheetName);
@@ -64,6 +72,7 @@ export function HeaderMenu({
   const themeLabelId = useId();
   const textSizeLabelId = useId();
   const motionLabelId = useId();
+  const cursorSizeLabelId = useId();
 
   const closeMenu = () => {
     setIsOpen(false);
@@ -357,6 +366,33 @@ export function HeaderMenu({
             <p className="text-[11px] text-muted leading-snug">
               Turn off for a static background and reduced motion.
             </p>
+            <Field orientation="horizontal" className="justify-between gap-2 pt-1">
+              <FieldTitle id={cursorSizeLabelId} className="text-xs">
+                Cursor Size
+              </FieldTitle>
+              <ToggleGroup
+                value={[cursorSize]}
+                onValueChange={(vals) => {
+                  const next = vals[0];
+                  if (next === "normal" || next === "large" || next === "x-large") {
+                    setCursorSize(next);
+                  }
+                }}
+                aria-labelledby={cursorSizeLabelId}
+                size="sm"
+              >
+                {CURSOR_SIZE_OPTIONS.map((opt) => (
+                  <ToggleGroupItem
+                    key={opt.id}
+                    value={opt.id}
+                    activeVariant="sky"
+                    title={opt.title}
+                  >
+                    {opt.label}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </Field>
             {onOpenShortcuts && (
               <Button
                 variant="secondary"

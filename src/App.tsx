@@ -33,6 +33,7 @@ import { DraftView } from "@components/DraftView";
 import { MatchTimelinePanel } from "@components/MatchTimelinePanel";
 import { UpdateBanner } from "@components/UpdateBanner";
 import { BottomSnow } from "@components/BottomSnow";
+import { CustomCursor } from "@components/CustomCursor";
 import { useSessionStore } from "@store/sessionStore";
 import { useSheetStore } from "@store/sheetStore";
 import { useTheme } from "@hooks/useTheme";
@@ -56,6 +57,8 @@ function App() {
   const colorMode = useSessionStore((state) => state.colorMode);
   const setColorMode = useSessionStore((state) => state.setColorMode);
   const reducedMotion = useSessionStore((state) => state.reducedMotion);
+  const cursorSize = useSessionStore((state) => state.cursorSize);
+  const setCursorSize = useSessionStore((state) => state.setCursorSize);
   const secretTheme = useSessionStore((state) => state.secretTheme);
   const setSecretTheme = useSessionStore((state) => state.setSecretTheme);
   const gameMode = useSessionStore((state) => state.gameMode);
@@ -175,6 +178,10 @@ function App() {
   }, [reducedMotion]);
 
   useEffect(() => {
+    document.documentElement.dataset.cursorSize = cursorSize;
+  }, [cursorSize]);
+
+  useEffect(() => {
     if (secretTheme) {
       document.documentElement.dataset.secretTheme = secretTheme;
     } else {
@@ -198,17 +205,21 @@ function App() {
     }
   }, [currentLobbyCode, currentModeLabel]);
 
-  // Secret cheat-code listener: type "aurora" to toggle the TEAM AURA theme
+  // Secret cheat-code listener:
+  // - "aurora": toggle the TEAM AURA theme
+  // - "rzurzurzu": toggle the comically large (128px) cursor
   const cheatBufferRef = useRef("");
   const cheatTimerRef = useRef<number | null>(null);
   useEffect(() => {
-    const CHEAT_CODE = "aurora";
+    const AURORA_CODE = "aurora";
+    const COMICAL_CURSOR_CODE = "rzurzurzu";
+    const MAX_CODE_LENGTH = Math.max(AURORA_CODE.length, COMICAL_CURSOR_CODE.length);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (isEditableTarget(e.target) || hasOpenModal()) return;
       if (e.key.length !== 1 || !/[a-z]/i.test(e.key)) return;
 
-      const next = (cheatBufferRef.current + e.key.toLowerCase()).slice(-CHEAT_CODE.length);
+      const next = (cheatBufferRef.current + e.key.toLowerCase()).slice(-MAX_CODE_LENGTH);
       cheatBufferRef.current = next;
 
       if (cheatTimerRef.current !== null) {
@@ -218,7 +229,7 @@ function App() {
         cheatBufferRef.current = "";
       }, 2000);
 
-      if (next === CHEAT_CODE) {
+      if (next.endsWith(AURORA_CODE)) {
         cheatBufferRef.current = "";
         const activating = secretTheme !== "aurora";
         setSecretTheme(activating ? "aurora" : null);
@@ -229,6 +240,17 @@ function App() {
         } else {
           toast("Returned to default theme");
         }
+      } else if (next.endsWith(COMICAL_CURSOR_CODE)) {
+        cheatBufferRef.current = "";
+        const activating = cursorSize !== "comical";
+        setCursorSize(activating ? "comical" : "normal");
+        if (activating) {
+          toast.success("Rzu Mode activated", {
+            description: "For when you still can't find the cursor. Type 'rzurzurzu' again to spare your screen.",
+          });
+        } else {
+          toast("Rzu Mode deactivated — back to normal-sized pointers");
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -238,7 +260,7 @@ function App() {
         window.clearTimeout(cheatTimerRef.current);
       }
     };
-  }, [secretTheme, setSecretTheme]);
+  }, [secretTheme, setSecretTheme, cursorSize, setCursorSize]);
 
   // Global keyboard shortcuts (1/2/3 tabs, C copy code, Ctrl+Shift+L theme, ? help)
   useEffect(() => {
@@ -410,6 +432,7 @@ function App() {
         aria-hidden="true"
       />
       {!reducedMotion && <BottomSnow />}
+      <CustomCursor />
       <header
         data-tauri-drag-region
         className="app-toolbar relative z-10 shrink-0 select-none flex items-center"
