@@ -378,78 +378,80 @@ Player2#5678,,Pro 1,Pro 2,,,,,,,"DPS,Support","Support,DPS","Ana,Kiriko,Ashe",,,
       />
 
       {/* Header / Compact Roster Bar */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <h2 className="text-sm font-bold text-heading whitespace-nowrap">Player Data</h2>
+      <div className="@container">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <h2 className="text-sm font-bold text-heading truncate">Player Data</h2>
+            {playerCount > 0 && (
+              <Badge variant="pink" className="px-2 py-0.5 text-xs font-bold shrink-0">
+                <span className="app-measured">{playerCount}</span>
+              </Badge>
+            )}
+          </div>
+
           {playerCount > 0 && (
-            <Badge variant="pink" className="px-2 py-0.5 text-xs font-bold shrink-0">
-              <span className="app-measured">{playerCount}</span>
-            </Badge>
+            <div className="flex items-center gap-1 shrink-0">
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      shape="well"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="h-7 w-7 px-0 @min-[19.5rem]:w-auto @min-[19.5rem]:px-2 font-bold"
+                    />
+                  }
+                >
+                  <Upload className="size-3.5 text-pink-ink shrink-0" aria-hidden="true" />
+                  <span className="sr-only @min-[19.5rem]:not-sr-only">Import</span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Import CSV (or drop file here)</TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="secondary"
+                      size="xs"
+                      shape="well"
+                      onClick={handleExportCSV}
+                      className="h-7 w-7 px-0 @min-[19.5rem]:w-auto @min-[19.5rem]:px-2 font-bold"
+                    />
+                  }
+                >
+                  <Download className="size-3.5 text-sky-ink shrink-0" aria-hidden="true" />
+                  <span className="sr-only @min-[19.5rem]:not-sr-only">Export</span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Export players to CSV</TooltipContent>
+              </Tooltip>
+
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      variant="quiet"
+                      size="icon-xs"
+                      shape="well"
+                      onClick={() => setExpanded((prev) => !prev)}
+                      aria-expanded={expanded}
+                      aria-label={expanded ? "Collapse CSV tools" : "Expand CSV tools"}
+                      className="size-7"
+                    />
+                  }
+                >
+                  <span className="t-acc-chevron" aria-hidden="true">
+                    <ChevronDown className="size-3.5" />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {expanded ? "Hide CSV tools" : "More CSV tools (dropzone, template, sample data)"}
+                </TooltipContent>
+              </Tooltip>
+            </div>
           )}
         </div>
-
-        {playerCount > 0 && (
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    shape="well"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="h-7 px-2.5 font-bold"
-                  />
-                }
-              >
-                <Upload className="size-3.5 text-pink-ink" aria-hidden="true" />
-                <span>Import</span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">Import CSV (or drop file here)</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    shape="well"
-                    onClick={handleExportCSV}
-                    className="h-7 px-2.5 font-bold"
-                  />
-                }
-              >
-                <Download className="size-3.5 text-sky-ink" aria-hidden="true" />
-                <span>Export</span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">Export players to CSV</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="quiet"
-                    size="icon-xs"
-                    shape="well"
-                    onClick={() => setExpanded((prev) => !prev)}
-                    aria-expanded={expanded}
-                    aria-label={expanded ? "Collapse CSV tools" : "Expand CSV tools"}
-                    className="size-7"
-                  />
-                }
-              >
-                <span className="t-acc-chevron" aria-hidden="true">
-                  <ChevronDown className="size-3.5" />
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {expanded ? "Hide CSV tools" : "More CSV tools (dropzone, template, sample data)"}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        )}
       </div>
 
       {/* Drop zone & full action grid (smooth transitions.dev accordion) */}
